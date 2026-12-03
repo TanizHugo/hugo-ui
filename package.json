@@ -1,0 +1,36 @@
+{
+  "name": "hugo-ui-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "format": "prettier --write .",
+    "check:format": "prettier --check .",
+    "dev": "npm run dev -w @hugo-ui/gallery",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && npm run build -w @hugo-ui/react && npm run build -w @hugo-ui/gallery",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node scripts/playwright.mjs test",
+    "install:browsers": "node scripts/playwright.mjs install chromium",
+    "pack:ui": "node scripts/pack-ui.mjs",
+    "check:package": "node scripts/check-package.mjs",
+    "check": "npm run build && npm test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "prettier": "3.9.10",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

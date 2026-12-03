@@ -1,0 +1,89 @@
+[
+  {
+    "id": "date-range",
+    "name": "时间范围选择",
+    "exportName": "DateRangePicker",
+    "category": "数据输入",
+    "version": "0.1.0",
+    "status": "experimental",
+    "description": "快捷范围与双月日历，按同一套方式选择时间。",
+    "source": "packages/react/src/DateRangePicker.tsx",
+    "example": "apps/gallery/src/examples/DateRangeExample.tsx",
+    "spec": "docs/components/date-range.md",
+    "rules": [
+      "快捷范围放左侧，桌面同时显示相邻两个月",
+      "起止日期使用强调色，中间日期连续着色",
+      "日期值为 YYYY-MM-DD，默认时区 Asia/Shanghai",
+      "选择完成后点击右下角应用；取消不改变已应用范围"
+    ],
+    "states": ["默认", "空数据", "禁用", "错误"],
+    "decisions": [
+      "首版采用手动应用，后续可按实际场景讨论立即应用",
+      "过去7天与过去30天均包含今天",
+      "手机展示一个月，保留快捷范围与应用按钮"
+    ]
+  },
+  {
+    "id": "dialog",
+    "name": "标准弹窗",
+    "exportName": "Dialog",
+    "category": "反馈与交互",
+    "version": "0.1.0",
+    "status": "experimental",
+    "description": "明确的关闭策略，固定的确认与关闭位置。",
+    "source": "packages/react/src/Dialog.tsx",
+    "example": "apps/gallery/src/examples/DialogExample.tsx",
+    "spec": "docs/components/dialog.md",
+    "rules": [
+      "关闭按钮位于右上角，确认操作位于底部右侧",
+      "默认 explicit：只通过明确按钮关闭",
+      "Esc 与遮罩关闭必须由调用方显式选择策略",
+      "保留焦点约束、焦点恢复和错误反馈"
+    ],
+    "states": ["默认", "加载中", "错误"],
+    "decisions": [
+      "用户此前对空白处关闭的表述存在歧义，首版提供三种策略供体验",
+      "默认关闭策略是实现选择，尚待用户认可"
+    ]
+  },
+  {
+    "id": "button",
+    "name": "按钮与操作位置",
+    "exportName": "Button",
+    "category": "基础组件",
+    "version": "0.1.0",
+    "status": "experimental",
+    "description": "主次操作清晰，返回、关闭与确认各有其位。",
+    "source": "packages/react/src/Button.tsx",
+    "example": "apps/gallery/src/examples/ButtonExample.tsx",
+    "spec": "docs/components/button.md",
+    "rules": [
+      "同一操作区优先突出一个主要动作",
+      "返回或离开当前流程位于左上，弹窗关闭位于右上",
+      "确认位于操作区右侧，不把退出账号等动作机械视为返回",
+      "加载状态禁用重复操作，图标按钮必须有可访问名称"
+    ],
+    "states": ["默认", "加载中", "禁用"],
+    "decisions": ["首版为白底、橙红强调色，样式值可在外观页试调"]
+  },
+  {
+    "id": "action-bar",
+    "name": "紧凑操作栏",
+    "exportName": "ActionBar",
+    "category": "场景组合",
+    "version": "0.1.0",
+    "status": "experimental",
+    "description": "字段、结果摘要与确认操作集中在同一区域。",
+    "source": "packages/react/src/ActionBar.tsx",
+    "example": "apps/gallery/src/examples/ActionBarExample.tsx",
+    "spec": "docs/components/action-bar.md",
+    "rules": [
+      "主内容优先占空间，辅助控件集中排布",
+      "桌面尽量一排，窄屏允许两排",
+      "保留明确字段标签和错误状态，不通过删功能换取简洁",
+      "73%预览占比是认可案例，不是所有页面的硬阈值"
+    ],
+    "states": ["默认", "错误"],
+    "decisions": ["示例使用抽象预览区，不复制 AI工作台视频业务和 FFmpeg 能力"]
+  }
+]
