@@ -1,0 +1,77 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "date-square",
+    "name": "直角紧凑",
+    "revision": 1,
+    "component": "date-range",
+    "framework": "react",
+    "baseComponentVersion": "0.3.0-dev.0",
+    "sourceId": "date-square",
+    "status": "experimental",
+    "appearance": {
+      "font": "system",
+      "fontSize": 12,
+      "fontWeight": 400,
+      "radius": 0,
+      "dayRadius": 2,
+      "daySize": 32,
+      "spacing": 10,
+      "accent": "#d83d28",
+      "tone": "light",
+      "shadow": "none"
+    },
+    "layout": "side",
+    "interaction": { "applyMode": "confirm" }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "date-rounded",
+    "name": "圆角细致",
+    "revision": 1,
+    "component": "date-range",
+    "framework": "react",
+    "baseComponentVersion": "0.3.0-dev.0",
+    "sourceId": "date-rounded",
+    "status": "experimental",
+    "appearance": {
+      "font": "humanist",
+      "fontSize": 14,
+      "fontWeight": 500,
+      "radius": 18,
+      "dayRadius": 14,
+      "daySize": 38,
+      "spacing": 18,
+      "accent": "#5f48b8",
+      "tone": "light",
+      "shadow": "soft"
+    },
+    "layout": "top",
+    "interaction": { "applyMode": "confirm" }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "date-dark",
+    "name": "深色工具",
+    "revision": 1,
+    "component": "date-range",
+    "framework": "react",
+    "baseComponentVersion": "0.3.0-dev.0",
+    "sourceId": "date-dark",
+    "status": "experimental",
+    "appearance": {
+      "font": "mono",
+      "fontSize": 13,
+      "fontWeight": 400,
+      "radius": 10,
+      "dayRadius": 5,
+      "daySize": 35,
+      "spacing": 14,
+      "accent": "#82b0ff",
+      "tone": "dark",
+      "shadow": "floating"
+    },
+    "layout": "side",
+    "interaction": { "applyMode": "confirm" }
+  }
+]

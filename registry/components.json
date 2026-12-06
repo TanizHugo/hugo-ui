@@ -4,23 +4,50 @@
     "name": "时间范围选择",
     "exportName": "DateRangePicker",
     "category": "数据输入",
-    "version": "0.1.0",
+    "version": "0.3.0-dev.0",
     "status": "experimental",
-    "description": "快捷范围与双月日历，按同一套方式选择时间。",
+    "description": "选择独立风格案例，微调字体、圆角、颜色与布局。",
     "source": "packages/react/src/DateRangePicker.tsx",
     "example": "apps/gallery/src/examples/DateRangeExample.tsx",
     "spec": "docs/components/date-range.md",
     "rules": [
-      "快捷范围放左侧，桌面同时显示相邻两个月",
+      "案例独立设置字体、颜色、圆角与快捷范围布局，不继承展示馆外观",
+      "根据案例实际可用宽度显示相邻双月或单月；极窄时快捷范围移至顶部",
       "起止日期使用强调色，中间日期连续着色",
       "日期值为 YYYY-MM-DD，默认时区 Asia/Shanghai",
-      "选择完成后点击右下角应用；取消不改变已应用范围"
+      "默认点击右下角应用；可显式选择选完即生效，取消不改变已应用范围",
+      "每个月标题两侧提供上一年、上个月、下个月、下一年，双月保持相邻联动"
     ],
     "states": ["默认", "空数据", "禁用", "错误"],
     "decisions": [
-      "首版采用手动应用，后续可按实际场景讨论立即应用",
+      "默认手动应用，展示馆可体验选完即生效；选中的应用方式会写入AI引用",
       "过去7天与过去30天均包含今天",
-      "手机展示一个月，保留快捷范围与应用按钮"
+      "手机展示一个月，保留快捷范围与应用按钮；另存案例仅写本机浏览器"
+    ]
+  },
+  {
+    "id": "panel",
+    "name": "通用内容面板",
+    "exportName": "Panel",
+    "category": "布局容器",
+    "version": "0.3.0-dev.0",
+    "status": "experimental",
+    "description": "标题、主要内容与底部操作分开，内容优先。",
+    "source": "packages/react/src/Panel.tsx",
+    "example": "apps/gallery/src/examples/PanelExample.tsx",
+    "spec": "docs/components/panel.md",
+    "rules": [
+      "标题和返回位于左上，次要操作在标题右侧",
+      "主要内容占用剩余空间，长内容只在主体内滚动",
+      "底部状态在左，取消与确认在右，确认保持最右",
+      "仅有实际需要时提供说明，不常驻教程或实现细节",
+      "面板不是弹窗，不自动增加关闭图标、遮罩或关闭策略"
+    ],
+    "states": ["默认", "空数据", "加载中", "错误"],
+    "decisions": [
+      "用户已明确本轮优先通用内容面板，而非抽屉或弹窗",
+      "固定高度仅为展示场景，组件可随宿主布局伸展",
+      "保存为本地示例状态，不调用业务服务；组件视觉实现仍待用户体验认可"
     ]
   },
   {
@@ -28,7 +55,7 @@
     "name": "标准弹窗",
     "exportName": "Dialog",
     "category": "反馈与交互",
-    "version": "0.1.0",
+    "version": "0.3.0-dev.0",
     "status": "experimental",
     "description": "明确的关闭策略，固定的确认与关闭位置。",
     "source": "packages/react/src/Dialog.tsx",
@@ -51,7 +78,7 @@
     "name": "按钮与操作位置",
     "exportName": "Button",
     "category": "基础组件",
-    "version": "0.1.0",
+    "version": "0.3.0-dev.0",
     "status": "experimental",
     "description": "主次操作清晰，返回、关闭与确认各有其位。",
     "source": "packages/react/src/Button.tsx",
@@ -71,7 +98,7 @@
     "name": "紧凑操作栏",
     "exportName": "ActionBar",
     "category": "场景组合",
-    "version": "0.1.0",
+    "version": "0.3.0-dev.0",
     "status": "experimental",
     "description": "字段、结果摘要与确认操作集中在同一区域。",
     "source": "packages/react/src/ActionBar.tsx",

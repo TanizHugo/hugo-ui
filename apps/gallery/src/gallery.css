@@ -391,6 +391,124 @@ h1 {
   display: flex;
   gap: 18px;
   margin-bottom: 19px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.date-mode-setting {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: #8d96a4;
+  margin-left: 8px;
+  padding-left: 16px;
+  border-left: 1px solid #e2e7ee;
+}
+.date-mode-setting select {
+  border: 1px solid #dfe5ed;
+  border-radius: 4px;
+  background: #fff;
+  padding: 5px 7px;
+  color: #626e7d;
+  font-size: 11px;
+}
+.demo-stage--panel {
+  padding: 24px;
+  align-items: stretch;
+}
+.panel-example {
+  width: min(800px, 100%);
+  height: 450px;
+}
+.panel-example-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  height: 100%;
+}
+.panel-example-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 22px;
+}
+.panel-example-fields .example-field {
+  min-width: 0;
+}
+.panel-example-fields .hui-date-trigger {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 36px;
+}
+.panel-example-fields .hui-date-trigger .hui-timezone {
+  font-size: 10px;
+  margin-left: auto;
+}
+.panel-example-form > .example-field {
+  flex: 1;
+  min-height: 130px;
+}
+.panel-example-form textarea {
+  resize: vertical;
+  width: 100%;
+  min-height: 120px;
+  flex: 1;
+  border: 1px solid #dce1e9;
+  border-radius: var(--hui-radius);
+  padding: 10px;
+  background: #fff;
+  color: #3f4a5b;
+  font: inherit;
+}
+.panel-example-form textarea::placeholder {
+  color: #a1a8b3;
+}
+.panel-example-form input[aria-invalid='true'] {
+  border-color: #c94331;
+}
+.panel-example-form .example-error {
+  margin: 0;
+  font-size: 11px;
+}
+.panel-example-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 0;
+  height: 100%;
+}
+.panel-example-skeleton span {
+  height: 34px;
+  width: 65%;
+  background: #f0f2f5;
+  border-radius: var(--hui-radius);
+}
+.panel-example-skeleton span:nth-child(2) {
+  width: 100%;
+  height: 70px;
+}
+.panel-example-skeleton span:last-child {
+  flex: 1;
+  width: 100%;
+}
+.panel-example-empty,
+.panel-example-entrance {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 290px;
+  color: #9ba4b0;
+}
+.panel-example-empty {
+  height: 100%;
+  min-height: 0;
+}
+.panel-example-empty p {
+  font-size: 12px;
+  margin: 0;
 }
 .demo-mode button {
   border: 0;
@@ -1075,6 +1193,32 @@ h1 {
   }
 }
 @media (max-width: 760px) {
+  .demo-stage--panel {
+    padding: 16px 10px;
+  }
+  .panel-example {
+    height: 490px;
+  }
+  .panel-example-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .panel-example-form {
+    gap: 18px;
+  }
+  .panel-example-form textarea {
+    min-height: 95px;
+  }
+  .date-mode-setting {
+    margin-left: 0;
+    padding-left: 10px;
+    gap: 4px;
+    font-size: 10px;
+  }
+  .date-mode-setting select {
+    font-size: 10px;
+    padding-inline: 4px;
+  }
   .app-header {
     height: 56px;
     padding: 0 16px;

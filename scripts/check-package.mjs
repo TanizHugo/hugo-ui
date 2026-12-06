@@ -36,13 +36,15 @@ writeFileSync(
   `import React from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {readFileSync} from 'node:fs'
-import {Button, ActionBar, DateRangePanel, ThemeProvider} from '@hugo-ui/react'
-const date = React.createElement(DateRangePanel, {value:{from:'2026-12-01',to:'2026-12-03'},onChange:()=>{},now:new Date('2026-12-03T04:00:00Z')})
-const ui = React.createElement(ThemeProvider, null, React.createElement(ActionBar,{primary:React.createElement(Button,{variant:'primary'},'确认')},date))
+import {Button, ActionBar, DateRangeCase, parseDateCase, Panel, ThemeProvider} from '@hugo-ui/react'
+const design=parseDateCase(${JSON.stringify(JSON.parse(readFileSync(new URL('../registry/cases.json', import.meta.url), 'utf8'))[1])})
+const date = React.createElement(DateRangeCase, {design,value:{from:'2026-12-01',to:'2026-12-03'},onChange:()=>{},now:new Date('2026-12-03T04:00:00Z')})
+const actions = React.createElement(ActionBar,{primary:React.createElement(Button,{variant:'primary'},'确认')})
+const ui = React.createElement(ThemeProvider, null, React.createElement(Panel,{title:'项目设置',footer:actions},date))
 const html=renderToStaticMarkup(ui)
-if(!html.includes('确认')||!html.includes('2026'))throw Error('组件未正确渲染')
+if(!html.includes('确认')||!html.includes('2026')||!html.includes('hui-panel')||!html.includes('hui-case-scope')||!html.includes('--case-radius:18px'))throw Error('组件与案例参数未正确渲染')
 const css=readFileSync(new URL(import.meta.resolve('@hugo-ui/react/styles.css')),'utf8')
-if(!css.includes('hui-button'))throw Error('样式入口缺失')
+if(!css.includes('hui-button')||!css.includes('hui-case-scope'))throw Error('基础或案例样式入口缺失')
 console.log('独立安装包：入口、依赖、React服务端渲染与样式入口通过')
 `,
 )

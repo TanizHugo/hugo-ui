@@ -1,18 +1,34 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import * as Popover from '@radix-ui/react-popover'
-import { DayPicker, TZDate, getDefaultClassNames, type DateRange } from 'react-day-picker'
+import {
+  DayPicker,
+  TZDate,
+  getDefaultClassNames,
+  useDayPicker,
+  type DateRange,
+  type MonthCaptionProps,
+} from 'react-day-picker'
 import { zhCN } from 'react-day-picker/locale'
-import { CalendarDays, ChevronDown } from 'lucide-react'
+import {
+  CalendarDays,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+} from 'lucide-react'
 import { Button } from './Button'
-import { themeStyle, useThemeTokens } from './Theme'
+import { useThemePresentation } from './Theme'
 import {
   calendarDay,
   datePresets,
   isRangeAllowed,
   rangeLabel,
+  shiftMonth,
   type CalendarRange,
 } from './calendar'
 export type { CalendarRange } from './calendar'
+export type DateApplyMode = 'confirm' | 'immediate'
 
 export interface DateRangePickerProps {
   value?: CalendarRange
@@ -24,6 +40,8 @@ export interface DateRangePickerProps {
   error?: string
   now?: Date
   label?: string
+  applyMode?: DateApplyMode
+  numberOfMonths?: 1 | 2
 }
 function zonedDate(value: string, timeZone: string): Date {
   const [year, month, day] = value.split('-').map(Number)
@@ -44,6 +62,62 @@ const classNames = Object.fromEntries(
   Object.keys(getDefaultClassNames()).map((key) => [key, `hui-cal-${key}`]),
 )
 
+function MonthControls({
+  calendarMonth: _calendarMonth,
+  displayIndex,
+  children,
+  ...props
+}: MonthCaptionProps) {
+  const { months, goToMonth, dayPickerProps } = useDayPicker()
+  const timeZone = dayPickerProps.timeZone ?? 'Asia/Shanghai'
+  const disabled = dayPickerProps.disabled === true
+  const side = displayIndex === 0 ? '左侧' : '右侧'
+  function move(delta: number) {
+    goToMonth(zonedDate(shiftMonth(calendarDay(months[0].date, timeZone), delta), timeZone))
+  }
+  return (
+    <div {...props}>
+      <span className="hui-calendar-navigation">
+        <button
+          type="button"
+          aria-label={`${side}日历上一年`}
+          disabled={disabled}
+          onClick={() => move(-12)}
+        >
+          <ChevronsLeft size={15} />
+        </button>
+        <button
+          type="button"
+          aria-label={`${side}日历上个月`}
+          disabled={disabled}
+          onClick={() => move(-1)}
+        >
+          <ChevronLeft size={15} />
+        </button>
+      </span>
+      {children}
+      <span className="hui-calendar-navigation">
+        <button
+          type="button"
+          aria-label={`${side}日历下个月`}
+          disabled={disabled}
+          onClick={() => move(1)}
+        >
+          <ChevronRight size={15} />
+        </button>
+        <button
+          type="button"
+          aria-label={`${side}日历下一年`}
+          disabled={disabled}
+          onClick={() => move(12)}
+        >
+          <ChevronsRight size={15} />
+        </button>
+      </span>
+    </div>
+  )
+}
+
 export function DateRangePanel({
   value,
   onChange,
@@ -54,6 +128,8 @@ export function DateRangePanel({
   error,
   now = new Date(),
   onCancel,
+  applyMode = 'confirm',
+  numberOfMonths,
 }: DateRangePickerProps & { onCancel?: () => void }) {
   const today = calendarDay(now, timeZone)
   const initial = () =>
@@ -75,6 +151,16 @@ export function DateRangePanel({
     ...(maxDate ? [{ after: zonedDate(maxDate, timeZone) }] : []),
   ]
   const presets = datePresets(today)
+  function selectDraft(next: DateRange | undefined) {
+    setDraft(next)
+    if (applyMode === 'immediate' && !disabled && next?.from && next.to) {
+      const selected = {
+        from: calendarDay(next.from, timeZone),
+        to: calendarDay(next.to, timeZone),
+      }
+      if (isRangeAllowed(selected, minDate, maxDate)) onChange(selected)
+    }
+  }
   return (
     <section
       className="hui-date-panel"
@@ -90,7 +176,7 @@ export function DateRangePanel({
               disabled={disabled || !isRangeAllowed(shortcut, minDate, maxDate)}
               aria-pressed={range?.from === shortcut.from && range?.to === shortcut.to}
               onClick={() => {
-                setDraft({
+                selectDraft({
                   from: zonedDate(shortcut.from, timeZone),
                   to: zonedDate(shortcut.to, timeZone),
                 })
@@ -107,23 +193,38 @@ export function DateRangePanel({
           timeZone={timeZone}
           today={zonedDate(today, timeZone)}
           weekStartsOn={0}
-          numberOfMonths={compact ? 1 : 2}
+          numberOfMonths={numberOfMonths ?? (compact ? 1 : 2)}
           fixedWeeks
           month={month}
           onMonthChange={setMonth}
           selected={draft}
           onSelect={(next, selectedDay) => {
             if (disabled) return
-            setDraft(draft?.from && draft.to ? { from: selectedDay, to: undefined } : next)
+            selectDraft(!draft?.from || draft.to ? { from: selectedDay, to: undefined } : next)
           }}
           disabled={disabled ? true : matchers}
           classNames={classNames}
-          navLayout="around"
+          hideNavigation
+          components={{ MonthCaption: MonthControls }}
           formatters={{
-            formatCaption: (date) =>
-              new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', timeZone }).format(
-                date,
-              ),
+            formatCaption: (date) => {
+              const day = calendarDay(date, timeZone)
+              const names = [
+                '一月',
+                '二月',
+                '三月',
+                '四月',
+                '五月',
+                '六月',
+                '七月',
+                '八月',
+                '九月',
+                '十月',
+                '十一月',
+                '十二月',
+              ]
+              return `${names[Number(day.slice(5, 7)) - 1]}${day.slice(0, 4)}`
+            },
           }}
         />
       </div>
@@ -132,7 +233,9 @@ export function DateRangePanel({
           {error}
         </p>
       )}
-      <footer className="hui-date-footer">
+      <footer
+        className={`hui-date-footer${applyMode === 'immediate' ? ' hui-date-footer--immediate' : ''}`}
+      >
         <span className="hui-date-selection" aria-live="polite">
           {range
             ? rangeLabel(range)
@@ -141,20 +244,22 @@ export function DateRangePanel({
               : '选择开始与结束日期'}
         </span>
         <span className="hui-date-footer-actions">
-          {onCancel && (
+          {onCancel && applyMode === 'confirm' && (
             <Button variant="ghost" onClick={onCancel}>
               取消
             </Button>
           )}
-          <Button
-            variant="primary"
-            disabled={disabled || !valid}
-            onClick={() => {
-              if (range && valid) onChange(range)
-            }}
-          >
-            应用
-          </Button>
+          {applyMode === 'confirm' && (
+            <Button
+              variant="primary"
+              disabled={disabled || !valid}
+              onClick={() => {
+                if (range && valid) onChange(range)
+              }}
+            >
+              应用
+            </Button>
+          )}
         </span>
       </footer>
     </section>
@@ -163,7 +268,16 @@ export function DateRangePanel({
 
 export function DateRangePicker(props: DateRangePickerProps & { prefix?: ReactNode }) {
   const [open, setOpen] = useState(false)
-  const tokens = useThemeTokens()
+  const theme = useThemePresentation()
+  const zone = props.timeZone ?? 'Asia/Shanghai'
+  const now = props.now ?? new Date()
+  const shortcut = datePresets(calendarDay(now, zone)).find(
+    ({ range }) => range.from === props.value?.from && range.to === props.value?.to,
+  )
+  const zoneLabel =
+    new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'shortOffset' })
+      .formatToParts(now)
+      .find((part) => part.type === 'timeZoneName')?.value ?? zone
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
@@ -171,18 +285,21 @@ export function DateRangePicker(props: DateRangePickerProps & { prefix?: ReactNo
           disabled={props.disabled}
           className="hui-date-trigger"
           aria-label={props.label ?? '选择日期范围'}
+          title={rangeLabel(props.value)}
         >
           <CalendarDays size={16} aria-hidden="true" />
           {props.prefix}
-          {rangeLabel(props.value)}
-          <span className="hui-timezone">{props.timeZone ?? 'Asia/Shanghai'}</span>
+          <span className="hui-date-value">{shortcut?.label ?? rangeLabel(props.value)}</span>
+          <span className="hui-timezone" title={zone}>
+            {zoneLabel}
+          </span>
           <ChevronDown size={13} aria-hidden="true" />
         </Button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
-          className="hui-scope hui-date-popover"
-          style={themeStyle(tokens)}
+          className={`hui-scope hui-date-popover ${theme.className}`}
+          style={theme.style}
           align="start"
           sideOffset={8}
           collisionPadding={12}

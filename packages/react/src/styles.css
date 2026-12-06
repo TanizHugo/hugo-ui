@@ -112,6 +112,73 @@
 .hui-action-primary {
   margin-left: auto;
 }
+.hui-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--hui-surface);
+  border: 1px solid var(--hui-line);
+  border-radius: calc(var(--hui-radius) + 2px);
+  overflow: hidden;
+}
+.hui-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--hui-line);
+}
+.hui-panel-heading {
+  min-width: 0;
+  flex: 1;
+}
+.hui-panel-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.hui-panel-heading p {
+  margin: 3px 0 0;
+  color: var(--hui-muted);
+  font-size: 12px;
+}
+.hui-panel-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.hui-panel-body {
+  flex: 1;
+  min-height: 0;
+  padding: 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.hui-panel-footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+  padding: 12px 18px;
+  border-top: 1px solid var(--hui-line);
+  min-height: 59px;
+}
+.hui-panel-status {
+  color: var(--hui-muted);
+  font-size: 12px;
+  min-width: 0;
+}
+.hui-panel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
 .hui-overlay {
   position: fixed;
   inset: 0;
@@ -167,6 +234,16 @@
 .hui-date-trigger {
   font-variant-numeric: tabular-nums;
   font-weight: 400;
+  max-width: 100%;
+  min-width: 0;
+}
+.hui-date-trigger svg {
+  flex-shrink: 0;
+}
+.hui-date-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 .hui-date-trigger > svg:first-child {
   color: var(--hui-muted);
@@ -236,15 +313,44 @@
   position: relative;
 }
 .hui-cal-month_caption {
-  height: 35px;
-  display: flex;
+  min-height: 36px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
-  justify-content: center;
-  margin-bottom: 12px;
+  gap: 2px;
+  margin-bottom: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--hui-line);
 }
 .hui-cal-caption_label {
-  font-weight: 600;
-  font-size: 14px;
+  text-align: center;
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.hui-calendar-navigation {
+  display: flex;
+  align-items: center;
+}
+.hui-calendar-navigation button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  color: #8b929e;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.hui-calendar-navigation button:hover:not(:disabled) {
+  background: #f5f6f8;
+  color: var(--hui-ink);
+}
+.hui-date-footer--immediate {
+  min-height: 34px;
+  padding-block: 8px;
 }
 .hui-cal-button_previous,
 .hui-cal-button_next {
@@ -380,6 +486,20 @@
   font-size: 12px;
 }
 @media (max-width: 760px) {
+  .hui-panel-header {
+    padding: 11px 12px;
+    gap: 7px;
+  }
+  .hui-panel-body {
+    padding: 16px;
+  }
+  .hui-panel-footer {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .hui-panel-status {
+    font-size: 11px;
+  }
   .hui-cal-root {
     --hui-day-size: 31px;
     padding: 10px;

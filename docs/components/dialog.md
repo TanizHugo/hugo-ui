@@ -1,6 +1,6 @@
 # 标准弹窗
 
-- 编号dialog；版本0.1.0；状态experimental；来源为个人按钮位置偏好，基于Radix Dialog。
+- 编号dialog；当前包0.3.0-dev.0，行为沿用0.1.0基线；状态experimental；来源为个人按钮位置偏好，基于Radix Dialog。
 - 默认dismissPolicy=explicit：仅关闭、取消或业务确认等明确按钮关闭。escape允许Esc，outside允许Esc和空白处。
 - 原用户“空白位置”的说法存在歧义，三种模式提供体验，默认策略是实现选择，尚待明确认可。
 - 右上角关闭、底部右侧确认；取消在确认左侧。不常驻教学段落，可选description有实际用途时显示。

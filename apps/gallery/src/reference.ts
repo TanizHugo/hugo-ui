@@ -12,6 +12,7 @@ export function buildReference(
   component: ComponentRecord,
   mode: 'reuse' | 'reference',
   tokens: ThemeTokens,
+  designOptions: Record<string, string> = {},
 ): string {
   const root = 'D:/.code/hugo-ui'
   return [
@@ -20,7 +21,9 @@ export function buildReference(
     `组件：${component.id} / ${component.exportName} / v${component.version}`,
     `状态：${statusLabels[component.status]}。本实现尚未获用户逐组件认可，不得称为正式设计标准。`,
     `仓库：https://github.com/Treasure-Secret-Base/hugo-ui`,
-    `固定源码：git tag v${component.version}（如标签无法访问须说明，不能假定可用）`,
+    component.version.includes('-dev')
+      ? `源码状态：v${component.version} 是本机开发版本；接入前核对实际Git提交与工作区差异，不能凭版本号推断推送状态。旧 v0.1.0 不包含本次设计，不得用旧标签冒充。`
+      : `固定源码：git tag v${component.version}（如标签无法访问须说明，不能假定可用）`,
     `本机根目录：${root}`,
     `源码：${root}/${component.source}`,
     `示例：${root}/${component.example}`,
@@ -32,6 +35,7 @@ export function buildReference(
     '需要确认的场景选择：',
     ...component.decisions.map((decision) => `- ${decision}`),
     `当前展示参数（本机试验，非正式版本变更）：${JSON.stringify(tokens)}`,
+    `当前交互选择：${JSON.stringify({ ...(component.id === 'date-range' ? { applyMode: 'confirm' } : {}), ...designOptions })}`,
     '先检查目标项目的技术栈、CSS边界和依赖，再选择接入方式。此 React 包首版要求 React 19。',
     mode === 'reuse'
       ? `入口：import { ${component.exportName}, ThemeProvider } from '@hugo-ui/react'; 并引入 '@hugo-ui/react/styles.css'。按接入文档安装构建包。`

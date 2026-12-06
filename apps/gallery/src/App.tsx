@@ -25,11 +25,11 @@ import {
   BackButton,
   Button,
   DateRangePanel,
-  DateRangePicker,
   Dialog,
   ThemeProvider,
   defaultTokens,
   type CalendarRange,
+  type DateCaseDesign,
   type DismissPolicy,
   type ThemeTokens,
 } from '@hugo-ui/react'
@@ -37,6 +37,10 @@ import { components, buildReference, statusLabels, type ComponentRecord } from '
 import { readTokens, saveTokens, downloadJson } from './storage'
 import { ButtonExample } from './examples/ButtonExample'
 import { ActionBarExample } from './examples/ActionBarExample'
+import { PanelExample } from './examples/PanelExample'
+import { CaseStudio } from './cases/CaseStudio'
+import { buildCaseReference } from './cases/reference'
+import uiPackage from '../../../packages/react/package.json'
 
 const demoNow = new Date('2026-12-03T04:00:00Z')
 const sampleRange: CalendarRange = { from: '2026-12-01', to: '2026-12-03' }
@@ -45,6 +49,7 @@ const icons: Record<string, ComponentType<{ size?: number; className?: string }>
   dialog: LayoutPanelTop,
   button: MousePointer2,
   'action-bar': PanelBottom,
+  panel: Box,
 }
 type Page = string
 type Tab = 'preview' | 'code' | 'rules'
@@ -81,6 +86,11 @@ export default function App() {
   const [message, setMessage] = useState('')
   const [copyFallback, setCopyFallback] = useState('')
   const [copyMode, setCopyMode] = useState<'reuse' | 'reference'>('reuse')
+  const [caseSelection, setCaseSelection] = useState<{ design: DateCaseDesign; saved: boolean }>()
+  const caseReference = caseSelection
+    ? buildCaseReference(caseSelection.design, copyMode, caseSelection.saved)
+    : ''
+  const [designOptions, setDesignOptions] = useState<Record<string, string>>({})
   const messageTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const current = components.find((item) => item.id === page)
   const filtered = components.filter(
@@ -90,8 +100,12 @@ export default function App() {
     setState('默认')
     setTab('preview')
     setMobileNav(false)
+    setDesignOptions({})
   }, [page])
   useEffect(() => () => clearTimeout(messageTimer.current), [])
+  useEffect(() => {
+    setDesignOptions({})
+  }, [state])
   function notify(text: string) {
     clearTimeout(messageTimer.current)
     setMessage(text)
@@ -103,7 +117,10 @@ export default function App() {
   }
   async function copy() {
     if (!current) return
-    const text = buildReference(current, copyMode, tokens)
+    const text =
+      current.id === 'date-range'
+        ? caseReference
+        : buildReference(current, copyMode, tokens, designOptions)
     try {
       await navigator.clipboard.writeText(text)
       notify('已复制组件引用，可粘贴给 AI')
@@ -131,7 +148,7 @@ export default function App() {
           <span className="brand-caption">个人组件库</span>
         </a>
         <div className="header-right">
-          <span className="version-chip">v0.1.0</span>
+          <span className="version-chip">v{uiPackage.version}</span>
           <a
             className="repo-link"
             href="https://github.com/Treasure-Secret-Base/hugo-ui"
@@ -312,7 +329,10 @@ export default function App() {
                     <span className="sample-label">示例数据</span>
                   </div>
                   <div className={`demo-stage demo-stage--${current.id}`}>
-                    {current.id === 'date-range' && <DateDemo key={state} state={state} />}
+                    {current.id === 'date-range' && (
+                      <CaseStudio state={state} onDesignChange={setCaseSelection} />
+                    )}
+                    {current.id === 'panel' && <PanelExample key={state} state={state} />}
                     {current.id === 'dialog' && <DialogDemo state={state} notify={notify} />}
                     {current.id === 'button' && <ButtonsDemo state={state} notify={notify} />}
                     {current.id === 'action-bar' && (
@@ -324,10 +344,12 @@ export default function App() {
                       <span className="status-dot" />
                       React · 桌面 / 手机
                     </span>
-                    <button onClick={() => navigate('tokens')}>
-                      调整外观
-                      <ArrowUpRight size={13} />
-                    </button>
+                    {current.id !== 'date-range' && (
+                      <button onClick={() => navigate('tokens')}>
+                        调整外观
+                        <ArrowUpRight size={13} />
+                      </button>
+                    )}
                   </div>
                 </div>
               ) : tab === 'code' ? (
@@ -348,7 +370,11 @@ export default function App() {
                 <CircleHelp size={14} />
                 AI 将获得哪些信息？
               </summary>
-              <pre>{buildReference(current, copyMode, tokens)}</pre>
+              <pre>
+                {current.id === 'date-range'
+                  ? caseReference
+                  : buildReference(current, copyMode, tokens, designOptions)}
+              </pre>
             </details>
           </>
         ) : page === 'tokens' ? (
@@ -358,7 +384,9 @@ export default function App() {
         )}
         <footer className="workspace-footer">
           <span>Hugo UI</span>
-          <span>{components.length} 个组件 · v0.1.0</span>
+          <span>
+            {components.length} 个组件 · v{uiPackage.version}
+          </span>
         </footer>
       </main>
       {message && (
@@ -392,56 +420,6 @@ export default function App() {
   )
 }
 
-function DateDemo({ state }: { state: string }) {
-  const [range, setRange] = useState<CalendarRange | undefined>(
-    state === '空数据' ? undefined : sampleRange,
-  )
-  const [mode, setMode] = useState<'inline' | 'popover'>('inline')
-  return (
-    <div className="date-demo-wrap">
-      <div className="demo-mode">
-        <button aria-pressed={mode === 'inline'} onClick={() => setMode('inline')}>
-          展开面板
-        </button>
-        <button aria-pressed={mode === 'popover'} onClick={() => setMode('popover')}>
-          筛选入口
-        </button>
-      </div>
-      {mode === 'inline' ? (
-        <div className="date-demo-card">
-          <div className="date-demo-title">
-            <CalendarDays size={15} />
-            <span>日期范围</span>
-            <span>北京时间 · GMT+8</span>
-          </div>
-          <DateRangePanel
-            value={range}
-            onChange={setRange}
-            now={demoNow}
-            maxDate="2026-12-03"
-            disabled={state === '禁用'}
-            error={state === '错误' ? '示例：日期范围不可用，请重新选择。' : undefined}
-          />
-        </div>
-      ) : (
-        <div className="popover-demo">
-          <DateRangePicker
-            value={range}
-            onChange={setRange}
-            now={demoNow}
-            maxDate="2026-12-03"
-            disabled={state === '禁用'}
-            error={state === '错误' ? '示例：日期范围不可用，请重新选择。' : undefined}
-          />
-        </div>
-      )}
-      <div className="applied-value">
-        <span>已应用范围</span>
-        <output>{range ? `${range.from} — ${range.to}` : '未选择'}</output>
-      </div>
-    </div>
-  )
-}
 function DialogDemo({ state, notify }: { state: string; notify: (text: string) => void }) {
   const [policy, setPolicy] = useState<DismissPolicy>('explicit')
   const [open, setOpen] = useState(false)
@@ -573,7 +551,8 @@ function ButtonsDemo({ state, notify }: { state: string; notify: (text: string) 
 }
 function CodePanel({ component }: { component: ComponentRecord }) {
   const snippets: Record<string, string> = {
-    'date-range': `import { DateRangePicker, ThemeProvider } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\n\n<ThemeProvider>\n  <DateRangePicker\n    value={range}\n    onChange={setRange}\n    timeZone="Asia/Shanghai"\n  />\n</ThemeProvider>`,
+    panel: `import { Button, Panel, ThemeProvider } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\n\n<ThemeProvider>\n  <Panel title="项目设置" onBack={goBack}\n    footerStatus={dirty ? '有未保存的修改' : '未修改'}\n    footer={<Button variant="primary" disabled={!dirty} onClick={save}>确认</Button>}>\n    <label>项目名称<input value={name} onChange={changeName} /></label>\n  </Panel>\n</ThemeProvider>`,
+    'date-range': `import { DateRangeCase, parseDateCase } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\nimport exportedCase from './my-date-case.json'\n\n// 从案例编辑器导出JSON，或使用“复制给 AI”的完整快照\nconst design = parseDateCase(exportedCase)\n;<DateRangeCase design={design} value={range} onChange={setRange} />`,
     dialog: `import { Button, Dialog, ThemeProvider } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\n\n<ThemeProvider>\n  <Dialog open={open} onOpenChange={setOpen}\n    title="修改名称" dismissPolicy="explicit"\n    footer={<Button variant="primary" onClick={save}>确认</Button>}>\n    <label>名称<input value={name} onChange={changeName} /></label>\n  </Dialog>\n</ThemeProvider>`,
     button: `import { BackButton, Button } from '@hugo-ui/react'\n\n<BackButton onClick={goBack} />\n<Button variant="primary" loading={saving} onClick={save}>确认</Button>`,
     'action-bar': `import { ActionBar, Button } from '@hugo-ui/react'\n\n<ActionBar\n  summary="6.000 秒"\n  primary={<Button variant="primary" onClick={confirm}>确认范围</Button>}>\n  <label>开始（秒）<input value={start} onChange={changeStart} /></label>\n  <label>结束（秒）<input value={end} onChange={changeEnd} /></label>\n</ActionBar>`,

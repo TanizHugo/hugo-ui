@@ -52,4 +52,12 @@ export default defineConfig({
     fs: { allow: [workspaceRoot] },
   },
   preview: { host: previewConfig.host, port: previewConfig.previewPort, strictPort: true },
+  build: {
+    rollupOptions: {
+      input: {
+        gallery: fileURLToPath(new URL('./index.html', import.meta.url)),
+        casePreview: fileURLToPath(new URL('./case-preview.html', import.meta.url)),
+      },
+    },
+  },
 })

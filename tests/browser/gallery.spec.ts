@@ -3,33 +3,35 @@ import { mkdirSync } from 'node:fs'
 
 test('范围暂存、应用与取消分开，快捷日期遵守边界', async ({ page }) => {
   await page.goto('/#date-range')
+  const frame = page.frameLocator('iframe[title="日期案例独立预览"]')
   await expect(page.getByRole('heading', { name: '时间范围选择' })).toBeVisible()
-  await page.getByRole('button', { name: '过去7天', exact: true }).click()
+  await frame.getByRole('button', { name: '过去7天', exact: true }).click()
   await expect(page.locator('.applied-value output')).toHaveText('2026-12-01 — 2026-12-03')
-  await page.getByRole('button', { name: '应用', exact: true }).click()
+  await frame.getByRole('button', { name: '应用', exact: true }).click()
   await expect(page.locator('.applied-value output')).toHaveText('2026-11-27 — 2026-12-03')
   await page.getByRole('button', { name: '筛选入口', exact: true }).click()
-  await page.getByRole('button', { name: '选择日期范围', exact: true }).click()
-  await page.getByRole('button', { name: '昨天', exact: true }).click()
-  await page.getByRole('button', { name: '取消', exact: true }).click()
+  await frame.getByRole('button', { name: '选择日期范围', exact: true }).click()
+  await frame.getByRole('button', { name: '昨天', exact: true }).click()
+  await frame.getByRole('button', { name: '取消', exact: true }).click()
   await expect(page.locator('.applied-value output')).toHaveText('2026-11-27 — 2026-12-03')
-  await page.getByRole('button', { name: '选择日期范围', exact: true }).click()
-  await page.getByRole('button', { name: '昨天', exact: true }).click()
-  await page.getByRole('button', { name: '应用', exact: true }).click()
+  await frame.getByRole('button', { name: '选择日期范围', exact: true }).click()
+  await frame.getByRole('button', { name: '昨天', exact: true }).click()
+  await frame.getByRole('button', { name: '应用', exact: true }).click()
   await expect(page.locator('.applied-value output')).toHaveText('2026-12-02 — 2026-12-02')
 })
 test('空选区、禁用和必要错误仍可操作或读取', async ({ page }) => {
   await page.goto('/#date-range')
+  const frame = page.frameLocator('iframe[title="日期案例独立预览"]')
   await page.getByRole('button', { name: '空数据', exact: true }).click()
-  await expect(page.getByRole('button', { name: '应用', exact: true })).toBeDisabled()
-  await page.getByRole('button', { name: '今天', exact: true }).click()
-  await page.getByRole('button', { name: '应用', exact: true }).click()
+  await expect(frame.getByRole('button', { name: '应用', exact: true })).toBeDisabled()
+  await frame.getByRole('button', { name: '今天', exact: true }).click()
+  await frame.getByRole('button', { name: '应用', exact: true }).click()
   await expect(page.locator('.applied-value output')).toHaveText('2026-12-03 — 2026-12-03')
   await page.getByRole('button', { name: '禁用', exact: true }).click()
-  await expect(page.getByRole('button', { name: '今天', exact: true })).toBeDisabled()
-  await expect(page.getByRole('button', { name: '应用', exact: true })).toBeDisabled()
+  await expect(frame.getByRole('button', { name: '今天', exact: true })).toBeDisabled()
+  await expect(frame.getByRole('button', { name: '应用', exact: true })).toBeDisabled()
   await page.getByRole('button', { name: '错误', exact: true }).click()
-  await expect(page.getByRole('alert')).toContainText('日期范围不可用')
+  await expect(frame.getByRole('alert')).toContainText('日期范围不可用')
 })
 test('弹窗显式关闭、Esc与空白关闭策略，焦点与按钮位置', async ({ page }) => {
   await page.goto('/#dialog')
@@ -61,12 +63,13 @@ test('弹窗显式关闭、Esc与空白关闭策略，焦点与按钮位置', as
 test('复制引用区分复用与参考，含可读路径和试验状态', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/#date-range')
+  const frame = page.frameLocator('iframe[title="日期案例独立预览"]')
   await page.getByRole('button', { name: '复制给 AI' }).click()
   let copied = await page.evaluate(() => navigator.clipboard.readText())
   expect(copied).toContain('直接复用组件')
   expect(copied).toContain('D:/.code/hugo-ui/packages/react/src/DateRangePicker.tsx')
   expect(copied).toContain('试验中')
-  expect(copied).toContain('v0.1.0')
+  expect(copied).toContain('v0.3.0-dev.0')
   await page.getByLabel('AI引用方式').selectOption('reference')
   await page.getByRole('button', { name: '复制给 AI' }).click()
   copied = await page.evaluate(() => navigator.clipboard.readText())
@@ -120,11 +123,15 @@ test('桌面与手机内容无横向溢出，保留双月与单月及截图', as
   for (const width of [1440, 1040, 768, 390, 360, 320]) {
     await page.setViewportSize({ width, height: width > 760 ? 960 : 844 })
     await page.goto('/#date-range')
-    await expect(page.locator('.hui-cal-month')).toHaveCount(width > 760 ? 2 : 1)
+    const frame = page.frameLocator('iframe[title="日期案例独立预览"]')
+    await expect(frame.locator('.hui-cal-month')).toHaveCount(width > 1000 ? 2 : 1)
+    expect(
+      await frame.locator('html').evaluate((element) => element.scrollWidth > innerWidth),
+      `案例${width}横向溢出`,
+    ).toBe(false)
     const overflow = await page.evaluate(() => ({
       full: document.documentElement.scrollWidth,
       viewport: innerWidth,
-      card: document.querySelector('.date-demo-card')!.getBoundingClientRect().width,
     }))
     expect(overflow.full, `视口${width}横向溢出`).toBeLessThanOrEqual(overflow.viewport)
     if (width < 761)
@@ -142,7 +149,7 @@ test('桌面与手机内容无横向溢出，保留双月与单月及截图', as
       })
   }
   await page.setViewportSize({ width: 390, height: 844 })
-  for (const id of ['dialog', 'button', 'action-bar', 'tokens', 'principles']) {
+  for (const id of ['panel', 'dialog', 'button', 'action-bar', 'tokens', 'principles']) {
     await page.goto(`/#${id}`)
     await expect(page.locator('h1')).toBeVisible()
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
@@ -151,10 +158,11 @@ test('桌面与手机内容无横向溢出，保留双月与单月及截图', as
 })
 test('完整选区之后点新日期会重新选取，键盘可以完成选择', async ({ page }) => {
   await page.goto('/#date-range')
-  const days = page.locator('.hui-cal-day_button').filter({ visible: true })
+  const frame = page.frameLocator('iframe[title="日期案例独立预览"]')
+  const days = frame.locator('.hui-cal-day_button').filter({ visible: true })
   await days.first().click()
-  await expect(page.getByRole('button', { name: '应用', exact: true })).toBeDisabled()
+  await expect(frame.getByRole('button', { name: '应用', exact: true })).toBeDisabled()
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('button', { name: '应用', exact: true })).toBeEnabled()
+  await expect(frame.getByRole('button', { name: '应用', exact: true })).toBeEnabled()
 })

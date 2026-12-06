@@ -1,0 +1,177 @@
+.hui-date-case {
+  width: 100%;
+  min-width: 0;
+}
+.hui-scope.hui-case-scope {
+  --hui-surface: var(--case-surface);
+  --hui-ink: var(--case-ink);
+  --hui-muted: var(--case-muted);
+  --hui-line: var(--case-line);
+  font-family: var(--case-font);
+  font-size: var(--case-font-size);
+  font-weight: var(--case-font-weight);
+  color: var(--case-ink);
+}
+.hui-case-scope .hui-date-case-card {
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+  border: 1px solid var(--case-line);
+  border-radius: var(--case-radius);
+  background: var(--case-surface);
+  box-shadow: var(--case-shadow);
+  overflow: hidden;
+}
+.hui-case-scope .hui-date-case-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: var(--case-spacing);
+  border-bottom: 1px solid var(--case-line);
+  color: var(--case-muted);
+  font: inherit;
+  font-size: 0.85em;
+}
+.hui-case-scope .hui-date-case-heading span:last-child {
+  margin-left: auto;
+  font-size: 0.8em;
+}
+.hui-case-scope .hui-date-panel {
+  background: var(--case-surface);
+  color: var(--case-ink);
+  border-radius: var(--case-radius);
+}
+.hui-case-scope .hui-cal-root {
+  --hui-day-size: var(--case-day-size);
+  padding: var(--case-spacing);
+}
+.hui-case-scope .hui-cal-months {
+  gap: var(--case-spacing);
+}
+.hui-case-scope .hui-cal-month_caption {
+  font-family: inherit;
+  border-color: var(--case-line);
+}
+.hui-case-scope .hui-cal-caption_label {
+  font: inherit;
+  font-weight: 600;
+  font-size: 1em;
+}
+.hui-case-scope .hui-cal-weekday {
+  font-size: 0.85em;
+  color: var(--case-muted);
+}
+.hui-case-scope .hui-cal-day_button {
+  font: inherit;
+  font-size: 0.92em;
+  width: var(--case-day-size);
+  height: calc(var(--case-day-size) - 4px);
+  color: var(--case-ink);
+  border-radius: var(--case-day-radius);
+}
+.hui-case-scope .hui-cal-day_button:hover:not(:disabled) {
+  background: var(--case-hover);
+}
+.hui-case-scope .hui-cal-range_middle {
+  background: linear-gradient(
+    transparent 2px,
+    color-mix(in srgb, var(--hui-accent) 16%, var(--case-surface)) 2px,
+    color-mix(in srgb, var(--hui-accent) 16%, var(--case-surface)) calc(100% - 3px),
+    transparent calc(100% - 3px)
+  );
+}
+.hui-case-scope .hui-cal-range_start,
+.hui-case-scope .hui-cal-range_end {
+  background: none;
+}
+.hui-case-scope .hui-cal-range_start .hui-cal-day_button,
+.hui-case-scope .hui-cal-range_end .hui-cal-day_button {
+  width: calc(var(--case-day-size) - 5px);
+  background: var(--hui-accent) !important;
+  color: var(--case-accent-ink);
+}
+.hui-case-scope .hui-cal-disabled .hui-cal-day_button {
+  color: var(--case-disabled);
+}
+.hui-case-scope .hui-calendar-navigation button {
+  color: var(--case-muted);
+}
+.hui-case-scope .hui-calendar-navigation button:hover:not(:disabled) {
+  background: var(--case-hover);
+  color: var(--case-ink);
+}
+.hui-case-scope .hui-date-presets {
+  width: var(--case-sidebar);
+  flex-basis: var(--case-sidebar);
+  padding: var(--case-spacing) 6px;
+  border-color: var(--case-line);
+}
+.hui-case-scope .hui-date-presets button {
+  font: inherit;
+  font-size: 0.9em;
+  color: var(--case-muted);
+  padding: 8px;
+  border-radius: min(var(--case-radius), 8px);
+}
+.hui-case-scope .hui-date-presets button:hover:not(:disabled) {
+  background: var(--case-hover);
+}
+.hui-case-scope .hui-date-presets button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--hui-accent) 15%, var(--case-surface));
+  color: var(--case-ink);
+}
+.hui-case-scope .hui-date-footer {
+  font-size: 0.8em;
+  border-color: var(--case-line);
+  color: var(--case-muted);
+  padding: 10px var(--case-spacing);
+}
+.hui-case-scope .hui-date-footer .hui-button,
+.hui-case-scope .hui-date-trigger {
+  font-size: 0.92em;
+  border-radius: min(var(--case-radius), 9px);
+  background: var(--case-surface);
+  color: var(--case-ink);
+  border-color: var(--case-line);
+}
+.hui-case-scope .hui-date-footer .hui-button--primary {
+  background: var(--hui-accent);
+  border-color: var(--hui-accent);
+  color: var(--case-accent-ink);
+}
+.hui-case-scope .hui-button:hover:not(:disabled) {
+  background: var(--case-hover);
+}
+.hui-case-scope .hui-button--primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--hui-accent) 88%, var(--case-ink));
+}
+.hui-case-scope .hui-timezone {
+  color: var(--case-muted);
+}
+.hui-case-scope.hui-date-popover {
+  background: var(--case-surface);
+  border-color: var(--case-line);
+  border-radius: var(--case-radius);
+  box-shadow: var(--case-shadow);
+}
+.hui-case-layout-top .hui-date-body {
+  flex-direction: column;
+}
+.hui-case-layout-top .hui-date-presets {
+  width: 100%;
+  flex-basis: auto;
+  flex-direction: row;
+  flex-wrap: wrap;
+  border-right: 0;
+  border-bottom: 1px solid var(--case-line);
+  gap: 3px;
+  padding: 9px var(--case-spacing);
+}
+.hui-case-layout-top .hui-date-presets button {
+  padding: 6px 9px;
+  font-size: 0.85em;
+}
+.hui-case-scope .hui-field-error {
+  font-size: 0.85em;
+  color: var(--case-error);
+}

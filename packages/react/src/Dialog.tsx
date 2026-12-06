@@ -2,7 +2,7 @@ import * as Primitive from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { useRef, useId, type ReactNode } from 'react'
 import { Button } from './Button'
-import { themeStyle, useThemeTokens } from './Theme'
+import { useThemePresentation } from './Theme'
 
 export type DismissPolicy = 'explicit' | 'escape' | 'outside'
 export interface DialogProps {
@@ -28,7 +28,7 @@ export function Dialog({
   busy = false,
   size = 'medium',
 }: DialogProps) {
-  const tokens = useThemeTokens()
+  const theme = useThemePresentation()
   const previousFocus = useRef<HTMLElement | null>(null)
   const descriptionId = useId()
   return (
@@ -41,8 +41,8 @@ export function Dialog({
       <Primitive.Portal>
         <Primitive.Overlay className="hui-overlay" />
         <Primitive.Content
-          className={`hui-scope hui-dialog hui-dialog--${size}`}
-          style={themeStyle(tokens)}
+          className={`hui-scope hui-dialog hui-dialog--${size} ${theme.className}`}
+          style={theme.style}
           aria-describedby={description ? descriptionId : undefined}
           onOpenAutoFocus={() => {
             previousFocus.current = document.activeElement as HTMLElement
