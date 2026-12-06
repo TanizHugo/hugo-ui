@@ -1,0 +1,7 @@
+{
+  "project": "hugo-ui",
+  "host": "127.0.0.1",
+  "devPort": 51860,
+  "previewPort": 51861,
+  "identityPath": "/__hugo_ui_identity"
+}

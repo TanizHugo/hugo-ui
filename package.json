@@ -11,6 +11,7 @@
     "format": "prettier --write .",
     "check:format": "prettier --check .",
     "dev": "npm run dev -w @hugo-ui/gallery",
+    "check:preview": "node scripts/check-preview.ts",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && npm run build -w @hugo-ui/react && npm run build -w @hugo-ui/gallery",
     "test": "node --test tests/*.test.mjs",

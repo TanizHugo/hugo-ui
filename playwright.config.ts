@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test'
+import { previewUrl, previewConfig } from './scripts/preview-identity'
 
 export default defineConfig({
   testDir: './tests/browser',
@@ -7,8 +8,9 @@ export default defineConfig({
   workers: 2,
   retries: 0,
   reporter: 'list',
+  globalSetup: './tests/browser/global-setup.ts',
   use: {
-    baseURL: 'http://127.0.0.1:5186',
+    baseURL: previewUrl,
     viewport: { width: 1440, height: 960 },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
@@ -16,7 +18,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run dev',
-    url: 'http://127.0.0.1:5186',
+    url: new URL(previewConfig.identityPath, previewUrl).href,
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
   },
