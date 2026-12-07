@@ -130,6 +130,48 @@
     ]
   },
   {
+    "id": "drawer",
+    "name": "右侧抽屉",
+    "exportName": "Drawer",
+    "category": "反馈与交互",
+    "icon": "drawer",
+    "version": "0.3.0-dev.0",
+    "status": "experimental",
+    "studioMode": "generic",
+    "description": "承载长详情与多字段编辑，按纯查看/编辑自动区分关闭策略，与弹窗、面板骨架统一。",
+    "source": "packages/react/src/Drawer.tsx",
+    "example": "apps/gallery/src/examples/DrawerExample.tsx",
+    "spec": "docs/components/drawer.md",
+    "anatomy": [
+      "头部固定区：标题与副描述在左，可选头操作居中，关闭按钮固定最右上",
+      "主体滚动区：占满剩余高度并独立滚动，内部靠 1px 细线与留白分区",
+      "底部固定栏：状态摘要在左，取消在次，主确认固定最右"
+    ],
+    "rules": [
+      "长详情与多字段编辑优先使用右侧抽屉，不在居中弹窗内硬塞超长表单",
+      "按 mode 自动区分轻重：view（纯查看）默认 outside 支持 Esc + 点击空白处关闭；edit（含表单）默认 explicit 仅明确按钮关闭",
+      "支持显式 dismissPolicy 覆盖，busy 加载态锁定关闭与重复提交",
+      "提供 narrow(420px) / medium(560px) / wide(760px) 三档桌面宽度，手机端自动满宽",
+      "关闭后精确恢复焦点至原触发按钮"
+    ],
+    "antiPatterns": [
+      "严禁在抽屉主体内再嵌套带边框阴影的套娃卡片",
+      "严禁在 edit 表单编辑抽屉中默认开启点遮罩关闭导致数据丢失",
+      "严禁让超长内容把头部标题或底部确认栏顶出视口"
+    ],
+    "decisions": [
+      "2026-12-06 已定稿区分轻重策略：view 模式默认 outside，edit 模式默认 explicit",
+      "作为新模板体系落地后的首个新增组件，当前保持试验状态待体验认可"
+    ],
+    "states": ["默认", "加载中", "错误"],
+    "snippet": "import { Button, Drawer, ThemeProvider } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\n\n<ThemeProvider theme=\"compact-tool\">\n  <Drawer open={open} onOpenChange={setOpen} title=\"单据详情 · REC-1001\" mode=\"view\" size=\"medium\"\n    footerStatus=\"只读详情\"\n    footer={<Button variant=\"primary\" onClick={() => setOpen(false)}>关闭</Button>}>\n    {/* 分区用 1px 细线与留白，严禁画布内套画布 */}\n  </Drawer>\n</ThemeProvider>",
+    "vueHints": [
+      "使用 Teleport 挂载至 body，右侧贴边 fixed，flex-direction: column 保证主体独立滚动",
+      "消费 --hui-surface、--hui-surface-subtle、--hui-line、--hui-shadow-floating 变量",
+      "按 view/edit 区分默认关闭策略并保留关闭后焦点恢复"
+    ]
+  },
+  {
     "id": "button",
     "name": "按钮与操作位置",
     "exportName": "Button",

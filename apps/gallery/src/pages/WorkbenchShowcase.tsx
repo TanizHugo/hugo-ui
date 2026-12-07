@@ -1,11 +1,21 @@
 import { useMemo, useState } from 'react'
-import { Copy, Download, ChevronLeft, ChevronRight, Trash2, Edit3, Plus } from 'lucide-react'
+import {
+  Copy,
+  Download,
+  ChevronLeft,
+  ChevronRight,
+  Trash2,
+  Edit3,
+  Plus,
+  PanelRight,
+} from 'lucide-react'
 import {
   ActionBar,
   Button,
   DateRangePicker,
   DesignCaseScope,
   Dialog,
+  Drawer,
   Panel,
   buildSingleThemeCss,
   getThemePack,
@@ -76,6 +86,7 @@ export function WorkbenchShowcase({
   const [pageSize, setPageSize] = useState(5)
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<string>(ALL_ROWS[0].id)
+  const [detailOpen, setDetailOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<SampleRow | null>(null)
   const [editNote, setEditNote] = useState('按紧凑工具标准复核，保持字段对齐')
@@ -161,6 +172,10 @@ export function WorkbenchShowcase({
           description="单层主画布 · 按钮语义统一 · 数字等宽右对齐 · 标准分页（禁止全量堆叠）"
           headerActions={
             <>
+              <Button variant="ghost" onClick={() => setDetailOpen(true)}>
+                <PanelRight size={14} />
+                查看详情
+              </Button>
               <Button variant="ghost" onClick={() => setEditOpen(true)}>
                 <Edit3 size={14} />
                 编辑选中项
@@ -326,6 +341,70 @@ export function WorkbenchShowcase({
             </div>
           </div>
         </Panel>
+
+        {/* 纯查看详情抽屉：mode="view" 默认支持 Esc + 点击遮罩关闭，与弹窗分工明确 */}
+        <Drawer
+          open={detailOpen}
+          onOpenChange={setDetailOpen}
+          title={`单据详情 · ${activeRow.id}`}
+          description="长详情使用右侧抽屉（纯查看模式默认支持 Esc 与点击空白处关闭）。"
+          mode="view"
+          size="medium"
+          footerStatus="只读详情 · 零套娃 1px 分割线分区"
+          footer={
+            <>
+              <Button
+                onClick={() => {
+                  setDetailOpen(false)
+                  setEditOpen(true)
+                }}
+              >
+                去编辑备注
+              </Button>
+              <Button variant="primary" onClick={() => setDetailOpen(false)}>
+                关闭
+              </Button>
+            </>
+          }
+        >
+          <div className="drawer-detail-sections">
+            <section className="drawer-detail-group">
+              <h3>单据核心属性</h3>
+              <dl className="drawer-kv-grid">
+                <div>
+                  <dt>单据编号</dt>
+                  <dd className="mono">{activeRow.id}</dd>
+                </div>
+                <div>
+                  <dt>SKU 编码</dt>
+                  <dd className="mono">{activeRow.sku}</dd>
+                </div>
+                <div>
+                  <dt>业务渠道</dt>
+                  <dd>{activeRow.channel}</dd>
+                </div>
+                <div>
+                  <dt>当前状态</dt>
+                  <dd>{activeRow.status}</dd>
+                </div>
+                <div>
+                  <dt>核对金额</dt>
+                  <dd className="mono">¥ {activeRow.amount.toFixed(2)}</dd>
+                </div>
+                <div>
+                  <dt>更新时间</dt>
+                  <dd className="mono">{activeRow.updatedAt}</dd>
+                </div>
+              </dl>
+            </section>
+            <section className="drawer-detail-group">
+              <h3>单据名称与备注</h3>
+              <p className="drawer-detail-text">
+                {activeRow.name} —— {editNote}
+              </p>
+            </section>
+          </div>
+        </Drawer>
 
         {/* 含表单的编辑弹窗：严格遵循 explicit 默认策略（防误触丢数据） */}
         <Dialog

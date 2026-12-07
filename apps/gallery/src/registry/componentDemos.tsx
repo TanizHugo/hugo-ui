@@ -6,10 +6,12 @@ import {
   LayoutPanelTop,
   MousePointer2,
   PanelBottom,
+  PanelRight,
   X,
 } from 'lucide-react'
 import { BackButton, Button, Dialog, type DismissPolicy } from '@hugo-ui/react'
 import { ActionBarExample } from '../examples/ActionBarExample'
+import { DrawerExample } from '../examples/DrawerExample'
 import { PanelExample } from '../examples/PanelExample'
 
 export interface ComponentDemoProps {
@@ -25,6 +27,7 @@ export const componentIconMap: Record<
   dialog: LayoutPanelTop,
   button: MousePointer2,
   'action-bar': PanelBottom,
+  drawer: PanelRight,
   box: Box,
 }
 
@@ -172,6 +175,7 @@ function ButtonsDemo({ state, notify }: ComponentDemoProps) {
 export const componentDemoRegistry: Record<string, ComponentType<ComponentDemoProps>> = {
   panel: ({ state }) => <PanelExample key={state} state={state} />,
   dialog: DialogDemo,
+  drawer: ({ state, notify }) => <DrawerExample key={state} state={state} notify={notify} />,
   button: ButtonsDemo,
   'action-bar': ({ state }) => <ActionBarExample key={state} initialInvalid={state === '错误'} />,
 }

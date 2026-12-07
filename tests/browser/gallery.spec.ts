@@ -153,6 +153,7 @@ test('桌面与手机内容无横向溢出，保留双月与单月及截图', as
   for (const id of [
     'panel',
     'dialog',
+    'drawer',
     'button',
     'action-bar',
     'workbench',
