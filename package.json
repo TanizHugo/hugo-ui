@@ -11,13 +11,14 @@
     "format": "prettier --write .",
     "check:format": "prettier --check .",
     "dev": "npm run dev -w @hugo-ui/gallery",
-    "check:preview": "node scripts/check-preview.ts",
+    "check:preview": "node --experimental-strip-types --no-warnings scripts/check-preview.ts",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && npm run build -w @hugo-ui/react && npm run build -w @hugo-ui/gallery",
-    "test": "node --test tests/*.test.mjs",
+    "build": "npm run build -w @hugo-ui/tokens && npm run typecheck && npm run build -w @hugo-ui/react && npm run build -w @hugo-ui/gallery",
+    "test": "node --experimental-strip-types --no-warnings --test tests/*.test.mjs",
     "test:e2e": "node scripts/playwright.mjs test",
     "install:browsers": "node scripts/playwright.mjs install chromium",
     "pack:ui": "node scripts/pack-ui.mjs",
+    "pack:tokens": "npm run build -w @hugo-ui/tokens && npm pack -w @hugo-ui/tokens --pack-destination .local/packs",
     "check:package": "node scripts/check-package.mjs",
     "check": "npm run build && npm test && npm run test:e2e"
   },
@@ -32,6 +33,6 @@
     "vite": "8.4.1"
   },
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=22.6.0"
   }
 }

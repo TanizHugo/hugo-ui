@@ -1,0 +1,25 @@
+{
+  "name": "@hugo-ui/tokens",
+  "version": "0.3.0-dev.0",
+  "private": true,
+  "type": "module",
+  "description": "Hugo UI 框架无关视觉风格主题包与 CSS 变量皮肤（React / Vue / 原生 HTML 通用）",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./themes.css": "./dist/themes.css",
+    "./themes.json": "./dist/themes.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/generate-assets.mjs"
+  }
+}

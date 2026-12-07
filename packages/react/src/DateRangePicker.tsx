@@ -299,6 +299,7 @@ export function DateRangePicker(props: DateRangePickerProps & { prefix?: ReactNo
       <Popover.Portal>
         <Popover.Content
           className={`hui-scope hui-date-popover ${theme.className}`}
+          data-hugo-theme={theme.themeId}
           style={theme.style}
           align="start"
           sideOffset={8}

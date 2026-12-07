@@ -16,7 +16,11 @@ AI工作台的视频截取弹窗在同一1040×696尺寸中，经合并标题、
 
 73%仅是该场景的参考结果，不是所有页面的统一比例。Hugo UI的ActionBar参考这一布局原则，并未复制视频截取业务，也没有实现FFmpeg或逐帧处理。
 
-截图来源：`D:/Temp/TT/codex-clipboard-aae25fb6-4e70-4148-9ef8-8b648867c661.png`。经用户提供的截图作为时间选择参考，仓库保留其副本`docs/references/date-range-reference.png`，不推断来源产品或授权品牌。
+仓库保留用户提供的日期选择参考图副本 `docs/references/date-range-reference.png`，不推断来源产品或授权品牌。
+
+## 2026-12-06 理念升级与防跑偏宪法
+
+进一步确立「灵魂不变，皮肤多变」的体系定位：在面向熟练用户的交互灵魂之上，拓展 6 套个人风格矩阵（`compact-tool`、`dark-workbench`、`minimal-linear`、`dense-industrial`、`soft-card`、`refined-studio`），并沉淀 7 条 AI 防跑偏硬红线（色域锁死、按钮语义统一、容器家族统一与区分轻重关闭策略、严禁套娃画布与无理由居中、超长数据分页纪律、表格数字等宽右对齐、破坏性操作明确二次确认）。完整条文见 [AI 设计宪法](ai-design-constitution.md)。
 
 ## 首版实现选择
 

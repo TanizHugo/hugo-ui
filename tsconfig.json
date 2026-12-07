@@ -11,7 +11,10 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "paths": { "@hugo-ui/react": ["./packages/react/src/index.ts"] },
+    "paths": {
+      "@hugo-ui/react": ["./packages/react/src/index.ts"],
+      "@hugo-ui/tokens": ["./packages/tokens/src/index.ts"]
+    },
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "types": ["vite/client", "node"]

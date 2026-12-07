@@ -4,12 +4,20 @@
     "name": "时间范围选择",
     "exportName": "DateRangePicker",
     "category": "数据输入",
+    "icon": "calendar",
     "version": "0.3.0-dev.0",
     "status": "experimental",
+    "studioMode": "date-case-iframe",
     "description": "选择独立风格案例，微调字体、圆角、颜色与布局。",
     "source": "packages/react/src/DateRangePicker.tsx",
     "example": "apps/gallery/src/examples/DateRangeExample.tsx",
     "spec": "docs/components/date-range.md",
+    "anatomy": [
+      "触发器：展示当前选中范围或快捷标签 + 时区短标记（如 GMT+8）",
+      "快捷范围栏：桌面在左侧、极窄屏移至顶部，含今天/昨天/过去7天/过去30天/过去3个月",
+      "日历主体：桌面相邻双月、窄屏自动单月，每月带月/年跳转",
+      "底部操作区：左侧展示选区摘要，右侧取消在左、应用在右"
+    ],
     "rules": [
       "案例独立设置字体、颜色、圆角与快捷范围布局，不继承展示馆外观",
       "根据案例实际可用宽度显示相邻双月或单月；极窄时快捷范围移至顶部",
@@ -18,11 +26,22 @@
       "默认点击右下角应用；可显式选择选完即生效，取消不改变已应用范围",
       "每个月标题两侧提供上一年、上个月、下个月、下一年，双月保持相邻联动"
     ],
-    "states": ["默认", "空数据", "禁用", "错误"],
+    "antiPatterns": [
+      "不要在窄屏强塞双月日历导致横向溢出",
+      "不要省略时区口径或在跨日统计时含糊是否包含今天",
+      "不要把应用按钮放到左下角或与取消顺序颠倒"
+    ],
     "decisions": [
       "默认手动应用，展示馆可体验选完即生效；选中的应用方式会写入AI引用",
       "过去7天与过去30天均包含今天",
       "手机展示一个月，保留快捷范围与应用按钮；另存案例仅写本机浏览器"
+    ],
+    "states": ["默认", "空数据", "禁用", "错误"],
+    "snippet": "import { DateRangeCase, parseDateCase } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\nimport exportedCase from './my-date-case.json'\n\n// 从案例编辑器导出JSON，或使用“复制给 AI”的完整快照\nconst design = parseDateCase(exportedCase)\n;<DateRangeCase design={design} value={range} onChange={setRange} />",
+    "vueHints": [
+      "引入 @hugo-ui/tokens/themes.css 并消费 --hui-accent、--hui-accent-soft、--hui-surface、--hui-line",
+      "严格保留左侧快捷范围、双月相邻联动与 YYYY-MM-DD / Asia/Shanghai 口径",
+      "桌面确认模式下点取消不得污染已生效选区"
     ]
   },
   {
@@ -30,12 +49,19 @@
     "name": "通用内容面板",
     "exportName": "Panel",
     "category": "布局容器",
+    "icon": "box",
     "version": "0.3.0-dev.0",
     "status": "experimental",
-    "description": "标题、主要内容与底部操作分开，内容优先。",
+    "studioMode": "generic",
+    "description": "标题、主要内容与底部操作分开，内容优先，不与弹窗混用。",
     "source": "packages/react/src/Panel.tsx",
     "example": "apps/gallery/src/examples/PanelExample.tsx",
     "spec": "docs/components/panel.md",
+    "anatomy": [
+      "头部区：左上返回按钮（可选）+ 标题 + 右上次要动作（可选）",
+      "主体区：占据剩余全部空间，内容超长时仅在主体内独立滚动",
+      "底部区：左侧展示修改状态摘要，右侧取消在次、主确认保持最右"
+    ],
     "rules": [
       "标题和返回位于左上，次要操作在标题右侧",
       "主要内容占用剩余空间，长内容只在主体内滚动",
@@ -43,11 +69,22 @@
       "仅有实际需要时提供说明，不常驻教程或实现细节",
       "面板不是弹窗，不自动增加关闭图标、遮罩或关闭策略"
     ],
-    "states": ["默认", "空数据", "加载中", "错误"],
+    "antiPatterns": [
+      "严禁在 Panel 主体内部再套一层带边框阴影的套娃卡片/画布",
+      "不要给普通面板强行加遮罩或右上角弹窗关闭按钮",
+      "不要让长列表撑爆整页滚动导致底部确认栏消失"
+    ],
     "decisions": [
-      "用户已明确本轮优先通用内容面板，而非抽屉或弹窗",
+      "用户已明确优先通用内容面板，并与弹窗/右侧抽屉保持统一骨架",
       "固定高度仅为展示场景，组件可随宿主布局伸展",
       "保存为本地示例状态，不调用业务服务；组件视觉实现仍待用户体验认可"
+    ],
+    "states": ["默认", "空数据", "加载中", "错误"],
+    "snippet": "import { Button, Panel, ThemeProvider } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\n\n<ThemeProvider theme=\"compact-tool\">\n  <Panel title=\"项目设置\" onBack={goBack}\n    footerStatus={dirty ? '有未保存的修改' : '未修改'}\n    footer={<Button variant=\"primary\" disabled={!dirty} onClick={save}>确认</Button>}>\n    <label>项目名称<input value={name} onChange={changeName} /></label>\n  </Panel>\n</ThemeProvider>",
+    "vueHints": [
+      "外层 flex-direction: column + min-height: 0，主体 flex: 1 + overflow: auto",
+      "直接消费 --hui-surface、--hui-surface-subtle、--hui-line、--hui-radius",
+      "内部区块用 1px 分割线或间距区分，严禁画布内套画布"
     ]
   },
   {
@@ -55,22 +92,41 @@
     "name": "标准弹窗",
     "exportName": "Dialog",
     "category": "反馈与交互",
+    "icon": "dialog",
     "version": "0.3.0-dev.0",
     "status": "experimental",
-    "description": "明确的关闭策略，固定的确认与关闭位置。",
+    "studioMode": "generic",
+    "description": "区分轻重的显式关闭策略，固定的确认与关闭位置。",
     "source": "packages/react/src/Dialog.tsx",
     "example": "apps/gallery/src/examples/DialogExample.tsx",
     "spec": "docs/components/dialog.md",
+    "anatomy": [
+      "头部区：标题在左，关闭按钮固定在右上角",
+      "内容区：聚焦短确认或 3-5 字段短表单，不塞超长滚动表单",
+      "底部区：取消在次，主确认固定在最右，加载时锁定防误操作"
+    ],
     "rules": [
       "关闭按钮位于右上角，确认操作位于底部右侧",
-      "默认 explicit：只通过明确按钮关闭",
-      "Esc 与遮罩关闭必须由调用方显式选择策略",
-      "保留焦点约束、焦点恢复和错误反馈"
+      "含编辑或表单内容的弹窗默认 explicit（仅明确按钮关闭）；纯查看类可显式设为 outside",
+      "Esc 与遮罩关闭必须由调用方显式选择策略，不可随意猜测",
+      "保留焦点约束、关闭后焦点恢复与就近错误反馈",
+      "破坏性二次确认必须写清受影响对象，禁止含糊的“确定继续吗？”"
+    ],
+    "antiPatterns": [
+      "严禁在居中弹窗里塞超长多字段滚动表单（此类场景应改用右侧抽屉）",
+      "严禁在编辑态弹窗点击空白处静默关闭导致输入丢失",
+      "不要把关闭按钮移到左上角或省略焦点恢复"
+    ],
+    "decisions": [
+      "2026-12-06 已定稿区分轻重策略：含表单默认 explicit，纯查看允许 Esc + 外部关闭",
+      "首版提供 explicit / escape / outside 三种显式策略供调用方指定"
     ],
     "states": ["默认", "加载中", "错误"],
-    "decisions": [
-      "用户此前对空白处关闭的表述存在歧义，首版提供三种策略供体验",
-      "默认关闭策略是实现选择，尚待用户认可"
+    "snippet": "import { Button, Dialog, ThemeProvider } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\n\n<ThemeProvider theme=\"compact-tool\">\n  <Dialog open={open} onOpenChange={setOpen}\n    title=\"修改名称\" dismissPolicy=\"explicit\"\n    footer={<Button variant=\"primary\" onClick={save}>确认</Button>}>\n    <label>名称<input value={name} onChange={changeName} /></label>\n  </Dialog>\n</ThemeProvider>",
+    "vueHints": [
+      "使用 Teleport 渲染至 body，同时继承 data-hugo-theme 与 --hui-* 变量",
+      "表单弹窗默认阻止 Esc 与遮罩点击关闭；纯详情弹窗显式放开",
+      "打开时自动聚焦内部，关闭后将焦点恢复到原触发按钮"
     ]
   },
   {
@@ -78,39 +134,74 @@
     "name": "按钮与操作位置",
     "exportName": "Button",
     "category": "基础组件",
+    "icon": "button",
     "version": "0.3.0-dev.0",
     "status": "experimental",
-    "description": "主次操作清晰，返回、关闭与确认各有其位。",
+    "studioMode": "generic",
+    "description": "按动作语义全局统一配色与层级，返回、关闭与确认各有其位。",
     "source": "packages/react/src/Button.tsx",
     "example": "apps/gallery/src/examples/ButtonExample.tsx",
     "spec": "docs/components/button.md",
-    "rules": [
-      "同一操作区优先突出一个主要动作",
-      "返回或离开当前流程位于左上，弹窗关闭位于右上",
-      "确认位于操作区右侧，不把退出账号等动作机械视为返回",
-      "加载状态禁用重复操作，图标按钮必须有可访问名称"
+    "anatomy": [
+      "主动作（primary）：全局唯一高亮色，同一操作区最多 1 个",
+      "次动作（secondary）：常规边框与表面色，用于取消、归档与常规辅助操作",
+      "文字动作（ghost）：低干扰轻量动作，用于图标关闭或行内轻操作",
+      "危险动作（danger）：全局统一警示色，用于删除、清空、强停等破坏性动作"
     ],
+    "rules": [
+      "按动作语义统一样式（确定/保存/提交均用 primary，删除/清空均用 danger），不按文案临时变色",
+      "同一操作区最多突出一个主要动作",
+      "返回或离开当前流程位于左上，弹窗关闭位于右上，确认位于操作区底部最右",
+      "加载状态禁用重复点击，图标按钮必须提供可访问名称 aria-label"
+    ],
+    "antiPatterns": [
+      "严禁在同一页面或不同页面给主确认按钮随意换色或引入原项目色域之外的野生跳色",
+      "不要在一个底部栏里并排放置两个以上 primary 高亮按钮",
+      "不要把“退出账号”机械当作“返回上一层”放左上角"
+    ],
+    "decisions": ["样式随 6 套风格包自动切换，可在“风格与外观”或单组件实验区试调"],
     "states": ["默认", "加载中", "禁用"],
-    "decisions": ["首版为白底、橙红强调色，样式值可在外观页试调"]
+    "snippet": "import { BackButton, Button } from '@hugo-ui/react'\n\n<BackButton onClick={goBack} />\n<Button variant=\"primary\" loading={saving} onClick={save}>确认</Button>",
+    "vueHints": [
+      "统一实现 primary / secondary / ghost / danger 四种语义变体",
+      "高度统一消费 --hui-control-height，圆角消费 --hui-radius，主色消费 --hui-accent 与 --hui-accent-text"
+    ]
   },
   {
     "id": "action-bar",
     "name": "紧凑操作栏",
     "exportName": "ActionBar",
     "category": "场景组合",
+    "icon": "action-bar",
     "version": "0.3.0-dev.0",
     "status": "experimental",
-    "description": "字段、结果摘要与确认操作集中在同一区域。",
+    "studioMode": "generic",
+    "description": "字段、结果摘要与确认操作集中在同一紧凑区域，把空间让给主内容。",
     "source": "packages/react/src/ActionBar.tsx",
     "example": "apps/gallery/src/examples/ActionBarExample.tsx",
     "spec": "docs/components/action-bar.md",
-    "rules": [
-      "主内容优先占空间，辅助控件集中排布",
-      "桌面尽量一排，窄屏允许两排",
-      "保留明确字段标签和错误状态，不通过删功能换取简洁",
-      "73%预览占比是认可案例，不是所有页面的硬阈值"
+    "anatomy": [
+      "字段组（左侧）：紧凑排布高频输入或筛选参数，保留简短明确标签",
+      "结果摘要（中右）：使用 tabular-nums 等宽数字展示实时统计或时长",
+      "主动作（最右）：唯一主确认按钮，错误态自动禁用并就近报错"
     ],
+    "rules": [
+      "主内容优先占空间，辅助控件集中排布在底部或顶部紧凑条中",
+      "桌面尽量一排，窄屏允许自动折为两排并保持确认按钮靠右",
+      "保留明确字段标签、等宽数字摘要和错误状态，不通过删功能换取简洁",
+      "73% 预览占比是认可案例参考，不是所有页面的机械硬阈值"
+    ],
+    "antiPatterns": [
+      "不要给操作栏外面再套厚重边框大留白卡片挤占主预览区",
+      "不要因为紧凑而隐藏字段标签或错误反馈",
+      "不要让数字摘要在数值变化时左右抖动（须开启 tabular-nums）"
+    ],
+    "decisions": ["示例使用抽象预览区，不复制 AI工作台视频业务和 FFmpeg 能力"],
     "states": ["默认", "错误"],
-    "decisions": ["示例使用抽象预览区，不复制 AI工作台视频业务和 FFmpeg 能力"]
+    "snippet": "import { ActionBar, Button } from '@hugo-ui/react'\n\n<ActionBar\n  summary=\"6.000 秒\"\n  primary={<Button variant=\"primary\" onClick={confirm}>确认范围</Button>}>\n  <label>开始（秒）<input value={start} onChange={changeStart} /></label>\n  <label>结束（秒）<input value={end} onChange={changeEnd} /></label>\n</ActionBar>",
+    "vueHints": [
+      "桌面 flex 单行，字段区 flex: 1 + min-width: 0，主按钮 margin-left: auto",
+      "数值摘要开启 font-variant-numeric: tabular-nums，移动端（≤760px）切两排网格布局"
+    ]
   }
 ]

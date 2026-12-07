@@ -67,7 +67,8 @@ test('复制引用区分复用与参考，含可读路径和试验状态', async
   await page.getByRole('button', { name: '复制给 AI' }).click()
   let copied = await page.evaluate(() => navigator.clipboard.readText())
   expect(copied).toContain('直接复用组件')
-  expect(copied).toContain('D:/.code/hugo-ui/packages/react/src/DateRangePicker.tsx')
+  expect(copied).toContain('packages/react/src/DateRangePicker.tsx')
+  expect(copied).not.toContain('D:/.code')
   expect(copied).toContain('试验中')
   expect(copied).toContain('v0.3.0-dev.0')
   await page.getByLabel('AI引用方式').selectOption('reference')
@@ -149,7 +150,15 @@ test('桌面与手机内容无横向溢出，保留双月与单月及截图', as
       })
   }
   await page.setViewportSize({ width: 390, height: 844 })
-  for (const id of ['panel', 'dialog', 'button', 'action-bar', 'tokens', 'principles']) {
+  for (const id of [
+    'panel',
+    'dialog',
+    'button',
+    'action-bar',
+    'workbench',
+    'tokens',
+    'principles',
+  ]) {
     await page.goto(`/#${id}`)
     await expect(page.locator('h1')).toBeVisible()
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)

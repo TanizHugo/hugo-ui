@@ -6,6 +6,8 @@ import previewConfig from '../../config/preview.json' with { type: 'json' }
 import uiPackage from '../../packages/react/package.json' with { type: 'json' }
 
 const workspaceRoot = fileURLToPath(new URL('../..', import.meta.url))
+const normalizedRoot = workspaceRoot.replace(/\\/g, '/').replace(/\/$/, '')
+
 function previewIdentity(request: IncomingMessage, response: ServerResponse, next: () => void) {
   if (request.url?.split('?')[0] !== previewConfig.identityPath) return next()
   response.setHeader('Content-Type', 'application/json; charset=utf-8')
@@ -21,6 +23,9 @@ function previewIdentity(request: IncomingMessage, response: ServerResponse, nex
 }
 
 export default defineConfig({
+  define: {
+    __HUGO_UI_ROOT__: JSON.stringify(normalizedRoot),
+  },
   plugins: [
     react(),
     {
@@ -35,6 +40,10 @@ export default defineConfig({
   ],
   resolve: {
     alias: [
+      {
+        find: '@hugo-ui/tokens',
+        replacement: fileURLToPath(new URL('../../packages/tokens/src/index.ts', import.meta.url)),
+      },
       {
         find: '@hugo-ui/react/styles.css',
         replacement: fileURLToPath(new URL('../../packages/react/src/styles.css', import.meta.url)),

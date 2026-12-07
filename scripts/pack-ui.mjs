@@ -6,6 +6,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const destination = fileURLToPath(new URL('../.local/packs', import.meta.url))
 mkdirSync(destination, { recursive: true })
 for (const args of [
+  ['run', 'build', '-w', '@hugo-ui/tokens'],
   ['run', 'build', '-w', '@hugo-ui/react'],
   ['pack', '-w', '@hugo-ui/react', '--pack-destination', destination],
 ]) {

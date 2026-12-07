@@ -1,44 +1,45 @@
-# Hugo UI · 个人组件库
+# Hugo UI · 个人设计系统与组件库
 
-个人前端设计系统与纯前端组件展示馆。以熟练用户的紧凑工具界面为默认方向，把认可案例、交互约定、React组件和AI引用说明放在同一处。
+面向熟练用户的个人前端设计系统、6 套个人风格矩阵与纯前端组件展示馆。把设计宪法、框架无关 CSS 皮肤、React 组件、AI 防跑偏契约和整页样板间放在同一处，服务 React 与 Vue 双栈高频复用。
 
-- 本机：`D:\.code\hugo-ui`
+- 本机：`G:\.Code\hugo-ui`
 - 私有仓库：[Treasure-Secret-Base/hugo-ui](https://github.com/Treasure-Secret-Base/hugo-ui)
-- 知识库：`D:\.code\my_obsidian\项目\Hugo UI`
-- 当前开发版本：0.3.0-dev.0；源码按Git提交固定，接入前核对实际commit，不将开发版当作已有发布标签。新组件均为**试验中**。
+- 知识库：`F:\my_obsidian\项目\Hugo UI`
+- 当前开发版本：`0.3.0-dev.0`；源码按 Git 提交固定，接入前核对实际 commit，不将开发版当作已有发布标签。当前组件与风格均为**试验中**。
 
 ## 启动
 
-需要Node.js 24以上（本次使用24.13）、npm和可用的npm网络。日历单元检查使用Node原生TypeScript加载能力。
+需要 Node.js 22+（推荐 24+）、npm 和可用的 npm 网络。
 
 ```powershell
-cd D:\.code\hugo-ui
-npm ci
+cd G:\.Code\hugo-ui
+npm install
+npm run build
 npm run dev
 ```
 
-打开 <http://127.0.0.1:51860>。仅绑定本机；不连接真实业务、数据库、用户账号或AI生成接口。示例日期固定为2026-12-03北京时间，便于重复比较，组件实际默认使用调用时的当前日期。
+打开 <http://127.0.0.1:51860>（整页样板间：<http://127.0.0.1:51860/#workbench>）。仅绑定本机；不连接真实业务、数据库、用户账号或 AI 生成接口。示例日期固定为 2026-12-03 北京时间，便于重复比较，组件实际默认使用调用时的当前日期。
 
-预览端口统一在`config/preview.json`配置：开发51860、构建预览51861，均严格占用指定端口。旧5186链接已废弃，该端口被另一个工作台开发任务使用，不能据此判断Hugo UI页面。启动后可运行`npm run check:preview`核对项目目录、版本和身份；浏览器测试也会在开始前进行同样校验，不仅检查HTTP 200。
+预览端口统一在 `config/preview.json` 配置：开发 `51860`、构建预览 `51861`，均严格占用指定端口。启动后可运行 `npm run check:preview` 核对项目目录、版本和身份；浏览器测试也会在开始前进行同样校验。
 
-## 已具备的基础
+## 核心能力与三层架构
 
-- 左侧快捷范围＋双月日历；每月提供月/年跳转，手机单月；起止日期突出、中间连续着色；默认点击应用，可体验选完即生效；默认北京时间。
-- 通用内容面板、标准弹窗、按钮与紧凑操作栏；标题、主要内容和底部操作各有边界。
-- 预览、接入示例、组件约定分开；展示加载、空数据、禁用与错误等适用状态。
-- “复制给AI”区分直接复用与参考设计，包含版本、源码、完整示例、规范和当前试调参数。剪贴板不可用时提供手动复制。
-- 强调色、圆角、密度可联动试调，保存到本机浏览器并导出JSON；不改变源码或正式版本。
-- 组件清单包含状态、版本、来源；已认可筛选暂为空，必须等用户明确认可后登记。
+- **6 套个人风格矩阵（React / Vue 共享皮肤）**：`compact-tool`（紧凑实用工具 · 默认）、`dark-workbench`（效率深色工作台）、`minimal-linear`（极简克制线性）、`dense-industrial`（硬核高密工业）、`soft-card`（温润轻盈卡片）、`refined-studio`（精致层次创意）。
+- **整页样板间（`#workbench`）**：一键切换 6 套风格，直观验证单层主画布（严禁套娃画布）、按钮语义统一、等宽右对齐数字表与标准分页栏。
+- **通用单组件实验 + 日期独立沙箱**：所有组件均支持按 6 套风格即时切换与局部参数微调；时间范围选择保留独立 `iframe` 文档隔离案例工作室。
+- **3 模式「复制给 AI」**：支持 `直接复用 (React)`、`参考设计 (Vue / 跨栈，自动附带纯 CSS 主题皮肤与反模式禁区)`、`按此风格画新页` 三种结构化指令包。
+- **AI 设计宪法与通用模板**：沉淀 7 条防跑偏红线（[AI 设计宪法](docs/ai-design-constitution.md)）与标准化扩展模板（[扩展模板指南](docs/templates/adding-guide.md)），后续新增组件与风格由清单自动装配。
 
 ## 目录
 
-| 目录                       | 作用                                         |
-| -------------------------- | -------------------------------------------- |
-| `packages/react`           | 独立的React组件、样式和类型声明              |
-| `apps/gallery`             | 纯前端展示馆与示例，开发时引用同一份组件源码 |
-| `registry/components.json` | 组件编号、版本、状态、源码与规则             |
-| `docs`                     | 设计原则、组件约定、AI接入和待定选择         |
-| `tests`                    | 日历边界、清单一致性和浏览器行为验证         |
+| 目录              | 作用                                                                                 |
+| :---------------- | :----------------------------------------------------------------------------------- |
+| `packages/tokens` | 框架无关的 6 套风格真源、JSON 与纯 CSS 主题皮肤（React / Vue 共享）                  |
+| `packages/react`  | 独立的 React 19 组件、样式、通用 `DesignCaseScope` 隔离容器与类型声明                |
+| `apps/gallery`    | 注册表驱动的纯前端展示馆、整页样板间与单组件风格实验台                               |
+| `registry/`       | `themes.json`（风格清单）、`components.json`（组件契约清单）、`cases.json`（案例库） |
+| `docs/`           | AI 设计宪法、设计原则、组件规范、AI 接入与扩展模板（`docs/templates/`）              |
+| `tests/`          | 日历边界、清单/主题一致性、案例校验与 Playwright 浏览器验证                          |
 
 ## 验证与打包
 
@@ -48,20 +49,12 @@ npm test
 npm run install:browsers
 npm run test:e2e
 npm run pack:ui
+npm run pack:tokens
+npm run check:package
 ```
 
-`pack:ui`生成`.local/packs/hugo-ui-react-0.3.0-dev.0.tgz`，业务项目安装该文件并显式导入样式。包不包含展示馆和测试数据，详情见[AI接入](docs/ai-integration.md)。没有发布到公共npm，也未接入或更新AI工作台等业务项目。
+- `pack:ui` 生成 `.local/packs/hugo-ui-react-0.3.0-dev.0.tgz`（供 React 19 项目安装）。
+- `pack:tokens` 生成 `.local/packs/hugo-ui-tokens-0.3.0-dev.0.tgz`（纯 CSS 皮肤与风格 JSON，供 Vue / 原生 HTML 项目复用）。
+- Windows 浏览器测试工具默认安装到 `G:\.Code\playwright-browsers`，脚本自动复用；已有 `PLAYWRIGHT_BROWSERS_PATH` 时尊重该设置。
 
-Windows浏览器测试工具默认安装到`D:\.code\playwright-browsers`，脚本自动复用；已有`PLAYWRIGHT_BROWSERS_PATH`时尊重该设置。`npm run check:package`会按安装包内容摘要更新隔离消费目录，避免同版本打包被旧缓存冒充。
-
-开始修改前读取[项目约定](AGENTS.md)、[设计原则](docs/design-principles.md)和[初始化说明](docs/foundation.md)。本项目不是Windows桌面APP，不引入Tauri骨架。
-
-## 独立设计案例
-
-时间选择页已提供直角紧凑、圆角细致、深色工具三个起点。选择案例后，可直接调整字体栈、字号、字重、面板与日期圆角、日期格尺寸、间距、强调色、明暗、阴影、快捷范围布局及应用方式。
-
-案例在独立iframe文档预览，外层展示馆的CSS不会进入案例；浮层也保持案例样式。“外观与密度”仍管理展示馆与其他基础示例，不联动这些独立案例。桌面、手机及自适应预览均可切换，按实际可用宽度自动改为单月，极窄时快捷范围移至顶部。
-
-“另存为案例”只新增到当前浏览器localStorage；内置案例不覆盖。切换和刷新保留各案例的微调草稿，恢复使用“还原”。导出/导入JSON用于手动迁移，复制给AI会包含完整当前快照和真实源码路径。清理浏览器数据会丢失本机案例，应导出需要保留的设计。
-
-案例索引为`registry/cases.json`，数据结构与校验为`packages/react/src/case-design.ts`，渲染复用`DateRangeCase`。内置和本机另存案例仍为试验中，保存不代表用户已认可；当前只有React实现。详细接入与边界见[AI接入](docs/ai-integration.md)。
+开始修改前请先阅读 [项目约定](AGENTS.md)、[AI 设计宪法](docs/ai-design-constitution.md) 和 [扩展模板指南](docs/templates/adding-guide.md)。本项目不是桌面 APP，不引入 Tauri 骨架。

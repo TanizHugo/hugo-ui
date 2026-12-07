@@ -42,6 +42,7 @@ export function Dialog({
         <Primitive.Overlay className="hui-overlay" />
         <Primitive.Content
           className={`hui-scope hui-dialog hui-dialog--${size} ${theme.className}`}
+          data-hugo-theme={theme.themeId}
           style={theme.style}
           aria-describedby={description ? descriptionId : undefined}
           onOpenAutoFocus={() => {

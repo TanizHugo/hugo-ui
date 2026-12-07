@@ -4,6 +4,14 @@ import { fileURLToPath } from 'node:url'
 
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    alias: [
+      {
+        find: '@hugo-ui/tokens',
+        replacement: fileURLToPath(new URL('../tokens/src/index.ts', import.meta.url)),
+      },
+    ],
+  },
   build: {
     lib: {
       entry: fileURLToPath(new URL('./src/index.ts', import.meta.url)),

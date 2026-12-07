@@ -11,7 +11,34 @@ export type { DialogProps, DismissPolicy } from './Dialog'
 export { ActionBar } from './ActionBar'
 export { Panel } from './Panel'
 export type { PanelProps } from './Panel'
-export { ThemeProvider, defaultTokens } from './Theme'
+export {
+  ThemeProvider,
+  DesignCaseScope,
+  defaultTokens,
+  themeStyle,
+  useThemeId,
+  useThemeTokens,
+} from './Theme'
 export type { ThemeTokens } from './Theme'
 export { DateRangePicker, DateRangePanel } from './DateRangePicker'
 export type { DateRangePickerProps, CalendarRange, DateApplyMode } from './DateRangePicker'
+export {
+  themePacks,
+  themeIds,
+  defaultThemeId,
+  getThemePack,
+  isThemeId,
+  fontStacks,
+  themePackToCssVars,
+  buildSingleThemeCss,
+  buildAllThemesCss,
+} from '@hugo-ui/tokens'
+export type {
+  ThemeId,
+  ThemePack,
+  ThemeDensity,
+  ThemeTone,
+  FontPresetId,
+  ShadowLevel,
+  ComponentStyleOverride,
+} from '@hugo-ui/tokens'

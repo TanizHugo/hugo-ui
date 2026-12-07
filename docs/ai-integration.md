@@ -1,59 +1,68 @@
 # 给 AI 使用
 
-## 先选意图
+## 先读设计宪法，再选复用意图
 
-“直接复用”适用于React19兼容项目，要求安装本包、连接业务回调，不复制重写组件。“参考设计”适用于Vue或其他技术栈，读取布局、行为与状态约定后实现，不声称已有Vue组件。
+无论目标项目使用 React、Vue 还是原生 HTML，在生成界面前均须先阅读 [AI 设计宪法](ai-design-constitution.md)，严格遵守 7 条防跑偏红线（色域锁死、按钮语义统一、容器家族统一、严禁套娃画布与无理由居中、超长数据分页纪律、表格数字等宽右对齐、破坏性操作明确二次确认）。
 
-页面“复制给AI”生成来源引用，包含组件编号、版本、试验状态、源码、完整示例、组件规范、规则、本机外观试调参数和当前交互选择（如日期应用方式）。开发版须核对实际Git提交与工作区差异，不能仅凭版本号推断提交、推送状态或引用不存在的Git标签。不会自动访问聊天或发送消息。
+展示馆顶部「复制给 AI」提供 **3 种意图**：
+
+1. **直接复用（React）**：适用于 React 19 兼容项目，安装 `@hugo-ui/react`、用 `<ThemeProvider theme="...">` 接入业务回调，不复制重写组件。
+2. **参考设计（Vue / 跨栈）**：适用于 Vue 或其他前端技术栈，**直接引入框架无关的 `@hugo-ui/tokens/themes.css` 纯 CSS 变量皮肤**（或在展示馆一键导出单主题 CSS），再按组件槽位、状态矩阵与反模式禁区复刻实现；不要声称已直接运行 React 组件。
+3. **按此风格画新页**：输出当前风格的完整 CSS 变量皮肤 + 7 条防跑偏红线，用于按个人品味从零搭建新业务页。
 
 ## 来源可达性
 
-- 同一电脑的编码Agent可在权限允许时读取`D:\.code\hugo-ui`；其他电脑或网页AI不保证能访问本地路径。
-- 私有GitHub仓库需要相应授权；分享链接不等于授予访问权限。
-- 路径不可用时应由AI报告缺失来源，用户可提供必要源码、规范或截图，不能要求AI仅凭组件名称猜测。
-- 正式接入选择固定tag或commit，避免跟随变化中的main。初始tag为`v0.1.0`；工作区的未提交修改和浏览器试调不属于该tag。
+- 同一电脑的编码 Agent 可在权限允许时读取 `G:\.Code\hugo-ui`（展示馆复制引用会自动注入当前仓库真实路径）；其他电脑或网页 AI 不保证能访问本地路径。
+- 私有 GitHub 仓库需要相应授权；分享链接不等于授予访问权限。
+- 路径不可用时应由 AI 报告缺失来源，用户可提供必要源码、规范或截图，不能要求 AI 仅凭组件名称猜测。
+- 正式接入选择固定 tag 或 commit，避免跟随变化中的 main。初始 tag 为 `v0.1.0`；工作区的未提交修改和浏览器试调不属于该 tag。
 
-## 生成本地组件安装包
+## 生成本地安装包
 
-在本仓库运行：
+### 1. React 19 组件包（含内联主题运行时）
 
 ```powershell
-npm ci
 npm run pack:ui
 ```
 
-输出`.local/packs/hugo-ui-react-0.3.0-dev.0.tgz`。目标项目中安装：
+输出 `.local/packs/hugo-ui-react-0.3.0-dev.0.tgz`。在目标 React 项目中安装：
 
 ```powershell
-npm install D:/.code/hugo-ui/.local/packs/hugo-ui-react-0.3.0-dev.0.tgz
+npm install G:/.Code/hugo-ui/.local/packs/hugo-ui-react-0.3.0-dev.0.tgz
 ```
-
-目标项目需React19和ReactDOM19。包通过peerDependencies复用宿主React，不捆绑第二份React。私有仓库的根目录是workspace，不应直接当成组件包安装；在另一台电脑先checkout固定版本，再按上述方式打包。
 
 ```tsx
 import { ThemeProvider, DateRangePicker } from '@hugo-ui/react'
 import '@hugo-ui/react/styles.css'
 
-;<ThemeProvider>
+;<ThemeProvider theme="compact-tool">
   <DateRangePicker value={range} onChange={setRange} timeZone="Asia/Shanghai" />
 </ThemeProvider>
 ```
 
-完整可读示例在`apps/gallery/src/examples`。业务项目自行提供真实数据、保存与取消逻辑、允许范围、业务错误，不把展示数据接入生产。主题参数通过ThemeProvider传入；弹窗和日期浮层会继承参数。宿主需检查自己的CSS覆盖，不能以展示馆通过替代目标项目验收。
+### 2. Vue / 跨框架共享皮肤包（零 React 依赖）
 
-## 组件状态
+```powershell
+npm run pack:tokens
+```
 
-当前本机开发版0.3.0-dev.0的五个组件均experimental。测试通过说明实现经过检查，不能代替用户审美或交互认可。下一步由用户在展示馆体验，再将认可版本及依据登记到registry。
+输出 `.local/packs/hugo-ui-tokens-0.3.0-dev.0.tgz`（也可直接复制 `packages/tokens/dist/themes.css` 或在展示馆「外观与密度」页点击「导出 CSS」）：
 
-## 日期独立案例接入
+```html
+<!-- 引入 themes.css 后，在页面或组件根容器设置风格代号即可一键换肤 -->
+<div data-hugo-theme="dark-workbench">
+  <!-- 样式统一消费 --hui-canvas / --hui-surface / --hui-ink / --hui-line / --hui-accent / --hui-danger / --hui-radius -->
+</div>
+```
 
-三个内置起点登记在`registry/cases.json`。案例和外层展示馆各自设定风格，修改展示馆公共token不改变日期案例。展示馆以独立iframe文档预览，日期弹出的浮层留在同一子文档；只传递限定的设计数据，不执行导入的HTML或任意CSS。
+## 组件与风格状态
 
-用户可在页面编辑字体栈/字号/字重、面板圆角/日期圆角/日期格尺寸/间距、强调色/明暗/阴影、快捷范围布局与应用方式，切换案例不丢弃各自微调。内置项只读为起点，“另存为”生成新编号和修订，不覆盖原项，最多100个本机案例。草稿和另存均在此浏览器localStorage，清理数据会丢失；导出JSON才是可跨浏览器、跨机器转移的文件，不会自动写入源码或推送仓库。
+当前开发版 `0.3.0-dev.0` 的 5 个组件与 6 套风格包均为 `experimental`。测试通过说明实现经过检查，不能代替用户审美或交互认可。下一步由用户在展示馆（及 `#workbench` 整页样板间）体验后，将认可版本及依据登记到 `registry/`。
 
-JSON格式为schemaVersion1，目前仅支持React/date-range/experimental。导入限制128KB，验证枚举、尺寸边界、颜色与版本，丢弃未知字段；重复导入会另起编号和名称，不覆盖现有案例。当前导入要求baseComponentVersion与安装组件版本一致，尚无跨版本自动迁移；损坏的本机案例库不会被新保存静默覆盖。
+## 单组件独立实验与日期案例隔离
 
-“复制给AI”携带完整当前JSON（含未另存的微调）、案例编号、修订、字体回退、源码位置和当前复用意图；即使切到接入示例，再改变引用方式也使用当前案例。其他机器AI仍需要读取对应组件源码或安装包，仅有JSON不能在任意框架自动生成相同实现。
+- **通用单组件微调**：所有非日期组件均可通过 `<DesignCaseScope theme="..." overrides={...}>` 在不污染外层宿主的情况下试调风格与参数，微调结果自动写入「复制给 AI」。
+- **日期独立案例（iframe 沙箱）**：三个内置起点登记在 `registry/cases.json`。在独立 iframe 文档预览，不执行导入的 HTML 或任意 CSS。导出 JSON 为 `schemaVersion: 1`，导入限制 128KB，验证枚举、尺寸边界、颜色与版本。
 
 ```tsx
 import { DateRangeCase, parseDateCase } from '@hugo-ui/react'
@@ -61,8 +70,5 @@ import '@hugo-ui/react/styles.css'
 import exportedCase from './my-date-case.json'
 
 const design = parseDateCase(exportedCase)
-// value/onChange连接调用方业务，案例内没有真实账号或接口。
 ;<DateRangeCase design={design} value={range} onChange={setRange} />
 ```
-
-字体使用系统、人文无衬线、衬线、等宽四个本机字体栈，未附字体文件；同栈在不同系统未必显示同一字体。字号、字体和颜色等在案例作用域中应用，业务复用没有强制iframe，也不能保证抵抗宿主的所有全局CSS重置；若需要严格保持原貌，应在目标项目验收，或采用独立文档等隔离。Vue目前只能参考重做，未提供Vue可消费组件。

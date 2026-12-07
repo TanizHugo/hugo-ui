@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "my-custom-theme",
+  "name": "自定义风格名称",
+  "englishName": "My Custom Theme",
+  "tone": "light",
+  "status": "experimental",
+  "tagline": "一句话概括这套风格的视觉气质与核心效率目标。",
+  "keywords": ["关键词1", "关键词2", "关键词3", "关键词4"],
+  "bestFor": ["最适合的场景1", "最适合的场景2"],
+  "avoidFor": ["不适合的场景"],
+  "palette": {
+    "accent": "#2563eb",
+    "accentText": "#ffffff",
+    "accentSoft": "#eff6ff",
+    "canvas": "#f6f7f9",
+    "surface": "#ffffff",
+    "surfaceSubtle": "#f8fafc",
+    "ink": "#1e293b",
+    "muted": "#64748b",
+    "line": "#e2e8f0",
+    "lineStrong": "#cbd5e1",
+    "hover": "#f1f5f9",
+    "disabled": "#94a3b8",
+    "success": "#15803d",
+    "successBg": "#f0fdf4",
+    "warning": "#b45309",
+    "warningBg": "#fffbeb",
+    "danger": "#b91c1c",
+    "dangerBg": "#fef2f2",
+    "dangerLine": "#fecaca"
+  },
+  "geometry": {
+    "font": "system",
+    "fontSize": 13,
+    "radius": 6,
+    "radiusSm": 4,
+    "controlHeight": 34,
+    "density": "compact",
+    "shadow": "none",
+    "backdropBlur": 0
+  }
+}

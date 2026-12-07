@@ -1,65 +1,81 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowUpRight,
+  Ban,
   BookOpen,
   Box,
-  CalendarDays,
   Check,
   ChevronRight,
   CircleHelp,
   Code2,
   Copy,
   Download,
+  LayoutDashboard,
   Layers2,
-  LayoutPanelTop,
   Menu,
-  MousePointer2,
-  PanelBottom,
   Palette,
   RotateCcw,
   Search,
   SlidersHorizontal,
-  X,
+  Sparkles,
 } from 'lucide-react'
 import {
-  BackButton,
   Button,
   DateRangePanel,
+  DesignCaseScope,
   Dialog,
   ThemeProvider,
+  buildAllThemesCss,
+  buildSingleThemeCss,
+  defaultThemeId,
   defaultTokens,
+  getThemePack,
+  themePacks,
   type CalendarRange,
+  type ComponentStyleOverride,
   type DateCaseDesign,
-  type DismissPolicy,
+  type ThemeId,
   type ThemeTokens,
 } from '@hugo-ui/react'
-import { components, buildReference, statusLabels, type ComponentRecord } from './reference'
-import { readTokens, saveTokens, downloadJson } from './storage'
+import {
+  buildReference,
+  components,
+  constitutionRedLines,
+  statusLabels,
+  type ComponentRecord,
+  type CopyMode,
+} from './reference'
+import {
+  downloadJson,
+  downloadText,
+  readThemeId,
+  readTokens,
+  saveThemeId,
+  saveTokens,
+} from './storage'
 import { ButtonExample } from './examples/ButtonExample'
-import { ActionBarExample } from './examples/ActionBarExample'
-import { PanelExample } from './examples/PanelExample'
 import { CaseStudio } from './cases/CaseStudio'
 import { buildCaseReference } from './cases/reference'
+import { componentDemoRegistry, resolveComponentIcon } from './registry/componentDemos'
+import { GenericComponentStudio } from './components/GenericComponentStudio'
+import { WorkbenchShowcase } from './pages/WorkbenchShowcase'
 import uiPackage from '../../../packages/react/package.json'
 
 const demoNow = new Date('2026-12-03T04:00:00Z')
 const sampleRange: CalendarRange = { from: '2026-12-01', to: '2026-12-03' }
-const icons: Record<string, ComponentType<{ size?: number; className?: string }>> = {
-  'date-range': CalendarDays,
-  dialog: LayoutPanelTop,
-  button: MousePointer2,
-  'action-bar': PanelBottom,
-  panel: Box,
-}
+const specialPages = ['workbench', 'tokens', 'principles'] as const
+
 type Page = string
 type Tab = 'preview' | 'code' | 'rules'
 
 function readPage(): Page {
   const id = window.location.hash.slice(1)
-  return components.some((item) => item.id === id) || ['tokens', 'principles'].includes(id)
+  return components.some((item) => item.id === id) ||
+    (specialPages as readonly string[]).includes(id)
     ? id
     : 'date-range'
 }
+
 function usePage() {
   const [page, setPage] = useState(readPage)
   useEffect(() => {
@@ -75,8 +91,10 @@ function usePage() {
     },
   ] as const
 }
+
 export default function App() {
   const [page, navigate] = usePage()
+  const [themeId, setThemeId] = useState<ThemeId>(readThemeId)
   const [tokens, setTokens] = useState<ThemeTokens>(readTokens)
   const [tab, setTab] = useState<Tab>('preview')
   const [query, setQuery] = useState('')
@@ -85,52 +103,89 @@ export default function App() {
   const [mobileNav, setMobileNav] = useState(false)
   const [message, setMessage] = useState('')
   const [copyFallback, setCopyFallback] = useState('')
-  const [copyMode, setCopyMode] = useState<'reuse' | 'reference'>('reuse')
+  const [copyMode, setCopyMode] = useState<CopyMode>('reuse')
   const [caseSelection, setCaseSelection] = useState<{ design: DateCaseDesign; saved: boolean }>()
-  const caseReference = caseSelection
-    ? buildCaseReference(caseSelection.design, copyMode, caseSelection.saved)
-    : ''
-  const [designOptions, setDesignOptions] = useState<Record<string, string>>({})
+  const [studioOverride, setStudioOverride] = useState<
+    ComponentStyleOverride & { theme?: ThemeId }
+  >({})
   const messageTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
   const current = components.find((item) => item.id === page)
   const filtered = components.filter(
     (item) => item.name.includes(query.trim()) && (filter === 'all' || item.status === filter),
   )
+
+  const caseReference = caseSelection
+    ? buildCaseReference(caseSelection.design, copyMode, caseSelection.saved)
+    : ''
+
   useEffect(() => {
     setState('默认')
     setTab('preview')
     setMobileNav(false)
-    setDesignOptions({})
+    setStudioOverride({})
   }, [page])
+
   useEffect(() => () => clearTimeout(messageTimer.current), [])
-  useEffect(() => {
-    setDesignOptions({})
-  }, [state])
+
   function notify(text: string) {
     clearTimeout(messageTimer.current)
     setMessage(text)
     messageTimer.current = setTimeout(() => setMessage(''), 3500)
   }
+
   function updateTokens(next: ThemeTokens) {
     setTokens(next)
     if (!saveTokens(next)) notify('浏览器未允许保存，外观调整仅在本次会话有效')
   }
+
+  function selectGlobalTheme(next: ThemeId) {
+    const pack = getThemePack(next)
+    setThemeId(next)
+    saveThemeId(next)
+    const nextTokens: ThemeTokens = {
+      accent: pack.palette.accent,
+      radius: pack.geometry.radius,
+      density: pack.geometry.density,
+    }
+    setTokens(nextTokens)
+    saveTokens(nextTokens)
+    notify(`已切换全局风格：${pack.name}`)
+  }
+
+  const effectiveThemeForCurrent = studioOverride.theme ?? themeId
+  const currentReference = current
+    ? current.id === 'date-range' && copyMode !== 'page-style'
+      ? caseReference
+      : buildReference(current, copyMode, tokens, {}, effectiveThemeForCurrent, studioOverride)
+    : ''
+
   async function copy() {
-    if (!current) return
-    const text =
-      current.id === 'date-range'
-        ? caseReference
-        : buildReference(current, copyMode, tokens, designOptions)
+    if (!current || !currentReference) return
     try {
-      await navigator.clipboard.writeText(text)
+      await navigator.clipboard.writeText(currentReference)
       notify('已复制组件引用，可粘贴给 AI')
     } catch {
-      setCopyFallback(text)
+      setCopyFallback(currentReference)
     }
   }
-  const title = current?.name ?? (page === 'tokens' ? '外观与密度' : '设计约定')
+
+  const title =
+    current?.name ??
+    (page === 'workbench' ? '整页样板间' : page === 'tokens' ? '外观与密度' : '设计宪法与约定')
+
+  const subtitle =
+    current?.description ??
+    (page === 'workbench'
+      ? '一键切换 6 套个人风格，直观检验整页层次、按钮语义、无套娃画布与标准分页。'
+      : page === 'tokens'
+        ? '切换 6 套全局风格包或微调公共参数，支持导出纯 CSS 皮肤供 React / Vue 共享。'
+        : '把面向熟练用户的效率偏好与防跑偏红线，沉淀为 AI 必读的设计宪法。')
+
+  const DemoComponent = current ? componentDemoRegistry[current.id] : undefined
+
   return (
-    <ThemeProvider tokens={tokens} className="gallery-shell">
+    <ThemeProvider theme="compact-tool" tokens={tokens} className="gallery-shell">
       <header className="app-header">
         <button
           className="mobile-menu plain-icon"
@@ -145,9 +200,23 @@ export default function App() {
           </span>
           <strong>Hugo UI</strong>
           <span className="brand-divider" />
-          <span className="brand-caption">个人组件库</span>
+          <span className="brand-caption">个人组件与风格体系</span>
         </a>
         <div className="header-right">
+          <label className="header-theme-select">
+            <span>全局风格</span>
+            <select
+              aria-label="全局风格主题"
+              value={themeId}
+              onChange={(event) => selectGlobalTheme(event.target.value as ThemeId)}
+            >
+              {themePacks.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
           <span className="version-chip">v{uiPackage.version}</span>
           <a
             className="repo-link"
@@ -198,7 +267,7 @@ export default function App() {
         <nav className="component-nav" aria-label="组件导航">
           {filtered.length ? (
             filtered.map((component, index) => {
-              const Icon = icons[component.id]
+              const Icon = resolveComponentIcon(component.icon)
               const groupStart = index === 0 || filtered[index - 1].category !== component.category
               return (
                 <div key={component.id}>
@@ -211,7 +280,7 @@ export default function App() {
                   >
                     <Icon size={17} />
                     <span>{component.name}</span>
-                    <span className="experimental-dot" title="试验中" />
+                    <span className="experimental-dot" title={statusLabels[component.status]} />
                   </a>
                 </div>
               )
@@ -223,7 +292,15 @@ export default function App() {
           )}
         </nav>
         <div className="sidebar-secondary">
-          <div className="nav-category">设计基础</div>
+          <div className="nav-category">风格与设计体系</div>
+          <a
+            href="#workbench"
+            className={page === 'workbench' ? 'is-active' : ''}
+            onClick={() => navigate('workbench')}
+          >
+            <LayoutDashboard size={17} />
+            整页样板间
+          </a>
           <a
             href="#tokens"
             className={page === 'tokens' ? 'is-active' : ''}
@@ -243,12 +320,12 @@ export default function App() {
         </div>
         <div className="sidebar-footer">
           <span className="local-dot" />
-          本地展示 · 无业务连接
+          本地展示 · React / Vue 共享皮肤
         </div>
       </aside>
       <main className="workspace">
         <div className="breadcrumbs">
-          <span>{current ? '组件' : '设计基础'}</span>
+          <span>{current ? '组件' : '风格与设计体系'}</span>
           <ChevronRight size={12} />
           <span>{current?.category ?? title}</span>
         </div>
@@ -258,22 +335,18 @@ export default function App() {
               <h1>{title}</h1>
               {current && <span className="status-chip">{statusLabels[current.status]}</span>}
             </div>
-            <p>
-              {current?.description ??
-                (page === 'tokens'
-                  ? '在真实组件上试调，参数仅保存到本机浏览器。'
-                  : '把已经明确的偏好，落实为可复用的布局与交互。')}
-            </p>
+            <p>{subtitle}</p>
           </div>
           {current && (
             <div className="copy-actions">
               <select
                 aria-label="AI引用方式"
                 value={copyMode}
-                onChange={(event) => setCopyMode(event.target.value as 'reuse' | 'reference')}
+                onChange={(event) => setCopyMode(event.target.value as CopyMode)}
               >
-                <option value="reuse">直接复用</option>
-                <option value="reference">参考设计</option>
+                <option value="reuse">直接复用 (React)</option>
+                <option value="reference">参考设计 (Vue / 跨栈)</option>
+                <option value="page-style">按此风格画新页</option>
               </select>
               <Button variant="primary" onClick={() => void copy()}>
                 <Copy size={15} />
@@ -329,31 +402,38 @@ export default function App() {
                     <span className="sample-label">示例数据</span>
                   </div>
                   <div className={`demo-stage demo-stage--${current.id}`}>
-                    {current.id === 'date-range' && (
+                    {current.studioMode === 'date-case-iframe' ? (
                       <CaseStudio state={state} onDesignChange={setCaseSelection} />
-                    )}
-                    {current.id === 'panel' && <PanelExample key={state} state={state} />}
-                    {current.id === 'dialog' && <DialogDemo state={state} notify={notify} />}
-                    {current.id === 'button' && <ButtonsDemo state={state} notify={notify} />}
-                    {current.id === 'action-bar' && (
-                      <ActionBarExample key={state} initialInvalid={state === '错误'} />
+                    ) : DemoComponent ? (
+                      <GenericComponentStudio
+                        globalTheme={themeId}
+                        globalTokens={tokens}
+                        override={studioOverride}
+                        onOverrideChange={setStudioOverride}
+                      >
+                        <DemoComponent state={state} notify={notify} />
+                      </GenericComponentStudio>
+                    ) : (
+                      <div className="nav-empty">
+                        尚未在 componentDemos.tsx 注册 {current.id} 示例
+                      </div>
                     )}
                   </div>
                   <div className="preview-bottom">
                     <span>
                       <span className="status-dot" />
-                      React · 桌面 / 手机
+                      React 复用 · Vue 共享皮肤 · 桌面 / 手机
                     </span>
-                    {current.id !== 'date-range' && (
+                    {current.studioMode !== 'date-case-iframe' && (
                       <button onClick={() => navigate('tokens')}>
-                        调整外观
+                        调整全局风格
                         <ArrowUpRight size={13} />
                       </button>
                     )}
                   </div>
                 </div>
               ) : tab === 'code' ? (
-                <CodePanel component={current} />
+                <CodePanel component={current} themeId={effectiveThemeForCurrent} />
               ) : (
                 <RulesPanel component={current} />
               )}
@@ -370,20 +450,29 @@ export default function App() {
                 <CircleHelp size={14} />
                 AI 将获得哪些信息？
               </summary>
-              <pre>
-                {current.id === 'date-range'
-                  ? caseReference
-                  : buildReference(current, copyMode, tokens, designOptions)}
-              </pre>
+              <pre>{currentReference}</pre>
             </details>
           </>
+        ) : page === 'workbench' ? (
+          <WorkbenchShowcase
+            themeId={themeId}
+            onSelectTheme={selectGlobalTheme}
+            notify={notify}
+            onCopyFallback={setCopyFallback}
+          />
         ) : page === 'tokens' ? (
-          <TokensPage tokens={tokens} onChange={updateTokens} notify={notify} />
+          <TokensPage
+            themeId={themeId}
+            onSelectTheme={selectGlobalTheme}
+            tokens={tokens}
+            onChange={updateTokens}
+            notify={notify}
+          />
         ) : (
-          <PrinciplesPage />
+          <PrinciplesPage onOpenWorkbench={() => navigate('workbench')} />
         )}
         <footer className="workspace-footer">
-          <span>Hugo UI</span>
+          <span>Hugo UI · 6 套风格矩阵</span>
           <span>
             {components.length} 个组件 · v{uiPackage.version}
           </span>
@@ -420,172 +509,65 @@ export default function App() {
   )
 }
 
-function DialogDemo({ state, notify }: { state: string; notify: (text: string) => void }) {
-  const [policy, setPolicy] = useState<DismissPolicy>('explicit')
-  const [open, setOpen] = useState(false)
-  return (
-    <div className="dialog-demo">
-      <div className="dialog-miniature" aria-hidden="true">
-        <div>
-          <span />
-          <X size={12} />
-        </div>
-        <section>
-          <i />
-          <i />
-        </section>
-        <footer>
-          <b />
-        </footer>
-      </div>
-      <div className="dialog-demo-controls">
-        <label>
-          关闭策略
-          <select
-            aria-label="关闭策略"
-            value={policy}
-            onChange={(event) => setPolicy(event.target.value as DismissPolicy)}
-          >
-            <option value="explicit">仅明确按钮</option>
-            <option value="escape">按钮 + Esc</option>
-            <option value="outside">按钮 + Esc + 空白处</option>
-          </select>
-        </label>
-        <Button variant="primary" onClick={() => setOpen(true)}>
-          打开弹窗
-          <ArrowUpRight size={15} />
-        </Button>
-      </div>
-      <Dialog
-        open={open}
-        onOpenChange={setOpen}
-        title="修改项目名称"
-        dismissPolicy={policy}
-        busy={state === '加载中'}
-        footer={
-          <>
-            <Button disabled={state === '加载中'} onClick={() => setOpen(false)}>
-              取消
-            </Button>
-            <Button
-              variant="primary"
-              loading={state === '加载中'}
-              onClick={() => {
-                setOpen(false)
-                notify('示例名称已确认，未写入业务系统')
-              }}
-            >
-              确认
-            </Button>
-          </>
-        }
-      >
-        <label className="example-field">
-          项目名称
-          <input defaultValue="我的组件示例" disabled={state === '加载中'} />
-        </label>
-        {state === '错误' && (
-          <p role="alert" className="example-error">
-            示例：名称已存在，请换一个名称。
-          </p>
-        )}
-        {state === '加载中' && <p className="loading-demo-note">加载状态演示，3秒后结束。</p>}
-      </Dialog>
-      {open && state === '加载中' && (
-        <LoadingEnd
-          onDone={() => {
-            setOpen(false)
-            notify('加载状态演示已结束')
-          }}
-        />
-      )}
-    </div>
-  )
-}
-function LoadingEnd({ onDone }: { onDone: () => void }) {
-  const callback = useRef(onDone)
-  callback.current = onDone
-  useEffect(() => {
-    const timer = setTimeout(() => callback.current(), 3000)
-    return () => clearTimeout(timer)
-  }, [])
-  return null
-}
-function ButtonsDemo({ state, notify }: { state: string; notify: (text: string) => void }) {
-  return (
-    <div className="buttons-demo">
-      <div className="example-layout">
-        <header>
-          <BackButton onClick={() => notify('这是返回操作示例')} />
-          <span>示例编辑页</span>
-        </header>
-        <div className="example-layout-body">
-          <div className="example-field">
-            <span>名称</span>
-            <input aria-label="示例名称" defaultValue="组件示例" disabled={state === '禁用'} />
-          </div>
-        </div>
-        <footer>
-          <Button disabled={state !== '默认'} onClick={() => notify('示例已取消')}>
-            取消
-          </Button>
-          <Button
-            variant="primary"
-            loading={state === '加载中'}
-            disabled={state === '禁用'}
-            onClick={() => notify('示例已确认')}
-          >
-            确认
-          </Button>
-        </footer>
-      </div>
-      <div className="button-variants">
-        <span>基础样式</span>
-        <Button variant="primary">主要操作</Button>
-        <Button>次要操作</Button>
-        <Button variant="ghost">文字操作</Button>
-        <Button variant="danger">删除</Button>
-      </div>
-    </div>
-  )
-}
-function CodePanel({ component }: { component: ComponentRecord }) {
-  const snippets: Record<string, string> = {
-    panel: `import { Button, Panel, ThemeProvider } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\n\n<ThemeProvider>\n  <Panel title="项目设置" onBack={goBack}\n    footerStatus={dirty ? '有未保存的修改' : '未修改'}\n    footer={<Button variant="primary" disabled={!dirty} onClick={save}>确认</Button>}>\n    <label>项目名称<input value={name} onChange={changeName} /></label>\n  </Panel>\n</ThemeProvider>`,
-    'date-range': `import { DateRangeCase, parseDateCase } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\nimport exportedCase from './my-date-case.json'\n\n// 从案例编辑器导出JSON，或使用“复制给 AI”的完整快照\nconst design = parseDateCase(exportedCase)\n;<DateRangeCase design={design} value={range} onChange={setRange} />`,
-    dialog: `import { Button, Dialog, ThemeProvider } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\n\n<ThemeProvider>\n  <Dialog open={open} onOpenChange={setOpen}\n    title="修改名称" dismissPolicy="explicit"\n    footer={<Button variant="primary" onClick={save}>确认</Button>}>\n    <label>名称<input value={name} onChange={changeName} /></label>\n  </Dialog>\n</ThemeProvider>`,
-    button: `import { BackButton, Button } from '@hugo-ui/react'\n\n<BackButton onClick={goBack} />\n<Button variant="primary" loading={saving} onClick={save}>确认</Button>`,
-    'action-bar': `import { ActionBar, Button } from '@hugo-ui/react'\n\n<ActionBar\n  summary="6.000 秒"\n  primary={<Button variant="primary" onClick={confirm}>确认范围</Button>}>\n  <label>开始（秒）<input value={start} onChange={changeStart} /></label>\n  <label>结束（秒）<input value={end} onChange={changeEnd} /></label>\n</ActionBar>`,
-  }
+function CodePanel({ component, themeId }: { component: ComponentRecord; themeId: ThemeId }) {
+  const pack = getThemePack(themeId)
   return (
     <div className="code-panel">
       <div className="code-heading">
         <Code2 size={16} />
         <span>{component.exportName}</span>
-        <span>React 19 · TypeScript</span>
+        <span>React 19 直接复用</span>
       </div>
       <pre>
-        <code>{snippets[component.id]}</code>
+        <code>{component.snippet}</code>
+      </pre>
+      <div className="code-heading code-heading--secondary">
+        <Sparkles size={15} />
+        <span>Vue / 跨栈共享皮肤（{pack.name}）</span>
+        <span>@hugo-ui/tokens/themes.css</span>
+      </div>
+      <pre>
+        <code>{`<!-- 在 Vue 根容器或局部节点标注风格代号 -->\n<div data-hugo-theme="${pack.id}">\n  <!-- 直接消费 --hui-surface / --hui-ink / --hui-accent / --hui-line / --hui-radius -->\n</div>`}</code>
       </pre>
       <div className="source-location">
         <span>完整示例</span>
         <code>{component.example}</code>
       </div>
       <p className="code-note">
-        项目根目录运行 npm run pack:ui 生成本地安装包，接入步骤见 docs/ai-integration.md。
+        项目根目录运行 npm run pack:ui（React 组件包）或 npm run pack:tokens（框架无关 CSS
+        皮肤包），接入详情见 docs/ai-integration.md。
       </p>
     </div>
   )
 }
+
 function RulesPanel({ component }: { component: ComponentRecord }) {
   return (
     <div className="rules-panel">
+      <h2>结构槽位（Anatomy · 跨框架通用）</h2>
+      {component.anatomy.map((item) => (
+        <div className="rule-line" key={item}>
+          <Box size={15} />
+          <span>{item}</span>
+        </div>
+      ))}
       <h2>布局与交互</h2>
       {component.rules.map((rule) => (
         <div className="rule-line" key={rule}>
           <Check size={16} />
           <span>{rule}</span>
         </div>
+      ))}
+      <h2>AI 反模式禁区（Don&apos;ts）</h2>
+      {component.antiPatterns.map((item) => (
+        <div className="rule-line rule-line--danger" key={item}>
+          <Ban size={15} />
+          <span>{item}</span>
+        </div>
+      ))}
+      <h2>Vue / 跨栈复刻要点</h2>
+      {component.vueHints.map((hint) => (
+        <p key={hint}>• {hint}</p>
       ))}
       <h2>实现选择 · 待体验确认</h2>
       {component.decisions.map((decision) => (
@@ -598,154 +580,258 @@ function RulesPanel({ component }: { component: ComponentRecord }) {
     </div>
   )
 }
+
 function TokensPage({
+  themeId,
+  onSelectTheme,
   tokens,
   onChange,
   notify,
 }: {
+  themeId: ThemeId
+  onSelectTheme: (next: ThemeId) => void
   tokens: ThemeTokens
   onChange: (tokens: ThemeTokens) => void
   notify: (text: string) => void
 }) {
+  const pack = getThemePack(themeId)
   return (
-    <div className="tokens-layout">
-      <section className="token-controls">
-        <h2>公共样式</h2>
-        <label className="token-field">
-          <span>强调色</span>
-          <span className="color-input">
-            <input
-              type="color"
-              aria-label="强调色"
-              value={tokens.accent}
-              onChange={(event) => onChange({ ...tokens, accent: event.target.value })}
-            />
-            <code>{tokens.accent}</code>
-          </span>
-        </label>
-        <div className="swatches">
-          {['#d83d28', '#3368d8', '#22816b', '#7b4fd1'].map((color) => (
-            <button
-              key={color}
-              aria-label={`强调色 ${color}`}
-              aria-pressed={tokens.accent === color}
-              style={{ background: color }}
-              onClick={() => onChange({ ...tokens, accent: color })}
-            >
-              {tokens.accent === color && <Check size={13} />}
-            </button>
-          ))}
-        </div>
-        <label className="token-field">
-          <span>
-            圆角 <output>{tokens.radius}px</output>
-          </span>
-          <input
-            aria-label="圆角"
-            type="range"
-            min="0"
-            max="16"
-            value={tokens.radius}
-            onChange={(event) => onChange({ ...tokens, radius: Number(event.target.value) })}
-          />
-        </label>
-        <label className="token-field">
-          <span>控件密度</span>
-          <select
-            aria-label="控件密度"
-            value={tokens.density}
-            onChange={(event) =>
-              onChange({ ...tokens, density: event.target.value as ThemeTokens['density'] })
-            }
-          >
-            <option value="compact">紧凑 · 34px</option>
-            <option value="comfortable">舒适 · 40px</option>
-          </select>
-        </label>
-        <div className="token-actions">
+    <div className="tokens-page-stack">
+      <section className="theme-matrix-section">
+        <div className="theme-matrix-head">
+          <h2>6 套个人风格包（一键切换 · React / Vue 共享）</h2>
           <Button
             onClick={() => {
-              onChange(defaultTokens)
-              notify('已恢复基础样式')
+              downloadText('hugo-ui-themes.css', buildAllThemesCss(), 'text/css')
+              notify('已导出全部 6 套风格的纯 CSS 皮肤文件')
             }}
           >
-            <RotateCcw size={14} />
-            重置
-          </Button>
-          <Button
-            variant="primary"
-            onClick={() =>
-              downloadJson('hugo-ui-tokens.json', {
-                schemaVersion: 1,
-                status: 'local-experiment',
-                ...tokens,
-              })
-            }
-          >
             <Download size={14} />
-            导出参数
+            导出全套 CSS 皮肤
           </Button>
         </div>
-        <p>试调不会修改源码或已认可版本。</p>
-      </section>
-      <section className="token-preview">
-        <div className="token-preview-heading">
-          组件联动预览<span>本机试验</span>
+        <div className="theme-matrix-grid" role="group" aria-label="6 套全局风格选择">
+          {themePacks.map((item) => {
+            const active = item.id === themeId
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`theme-pack-card ${active ? 'is-active' : ''}`}
+                aria-pressed={active}
+                onClick={() => onSelectTheme(item.id)}
+              >
+                <div className="theme-pack-top">
+                  <strong>{item.name}</strong>
+                  <span className="theme-tone-tag">{item.tone === 'dark' ? '深色' : '浅色'}</span>
+                </div>
+                <p>{item.tagline}</p>
+                <div className="theme-pack-swatches" aria-hidden="true">
+                  <span style={{ background: item.palette.canvas }} title="画布" />
+                  <span style={{ background: item.palette.surface }} title="表面" />
+                  <span style={{ background: item.palette.line }} title="边框" />
+                  <span style={{ background: item.palette.accent }} title="主强调" />
+                  <span style={{ background: item.palette.danger }} title="危险" />
+                </div>
+                <div className="theme-pack-meta">
+                  <span>{item.geometry.radius}px 圆角</span>
+                  <span>{item.geometry.controlHeight}px 高度</span>
+                  <span>{item.bestFor[0]}</span>
+                </div>
+              </button>
+            )
+          })}
         </div>
-        <ButtonExample />
-        <div className="token-date">
-          <DateRangePanel
-            value={sampleRange}
-            onChange={() => notify('样式预览：范围已确认')}
-            now={demoNow}
-            maxDate="2026-12-03"
-          />
-        </div>
       </section>
+
+      <div className="tokens-layout">
+        <section className="token-controls">
+          <h2>公共样式微调（基于：{pack.name}）</h2>
+          <label className="token-field">
+            <span>强调色</span>
+            <span className="color-input">
+              <input
+                type="color"
+                aria-label="强调色"
+                value={tokens.accent}
+                onChange={(event) => onChange({ ...tokens, accent: event.target.value })}
+              />
+              <code>{tokens.accent}</code>
+            </span>
+          </label>
+          <div className="swatches">
+            {['#d83d28', '#3368d8', '#22816b', '#7b4fd1'].map((color) => (
+              <button
+                key={color}
+                aria-label={`强调色 ${color}`}
+                aria-pressed={tokens.accent === color}
+                style={{ background: color }}
+                onClick={() => onChange({ ...tokens, accent: color })}
+              >
+                {tokens.accent === color && <Check size={13} />}
+              </button>
+            ))}
+          </div>
+          <label className="token-field">
+            <span>
+              圆角 <output>{tokens.radius}px</output>
+            </span>
+            <input
+              aria-label="圆角"
+              type="range"
+              min="0"
+              max="16"
+              value={tokens.radius}
+              onChange={(event) => onChange({ ...tokens, radius: Number(event.target.value) })}
+            />
+          </label>
+          <label className="token-field">
+            <span>控件密度</span>
+            <select
+              aria-label="控件密度"
+              value={tokens.density}
+              onChange={(event) =>
+                onChange({ ...tokens, density: event.target.value as ThemeTokens['density'] })
+              }
+            >
+              <option value="dense">高密 · 30px</option>
+              <option value="compact">紧凑 · 34px</option>
+              <option value="comfortable">舒适 · 40px</option>
+            </select>
+          </label>
+          <div className="token-actions">
+            <Button
+              onClick={() => {
+                onSelectTheme(defaultThemeId)
+                onChange(defaultTokens)
+                notify('已恢复基础样式')
+              }}
+            >
+              <RotateCcw size={14} />
+              重置
+            </Button>
+            <Button
+              onClick={() => {
+                downloadText(`hugo-ui-${pack.id}.css`, buildSingleThemeCss(pack), 'text/css')
+                notify(`已导出 ${pack.name} 纯 CSS 皮肤`)
+              }}
+            >
+              <Download size={14} />
+              导出 CSS
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() =>
+                downloadJson('hugo-ui-tokens.json', {
+                  schemaVersion: 1,
+                  themeId,
+                  status: 'local-experiment',
+                  ...tokens,
+                })
+              }
+            >
+              <Download size={14} />
+              导出参数
+            </Button>
+          </div>
+          <p>试调不会修改源码或已认可版本；导出 CSS 可直接给 Vue 项目引入。</p>
+        </section>
+        <DesignCaseScope
+          theme={themeId}
+          overrides={{
+            accent: tokens.accent,
+            radius: tokens.radius,
+            density: tokens.density,
+          }}
+          className="token-preview"
+        >
+          <div className="token-preview-heading">
+            组件联动预览 · {pack.name}
+            <span>本机试验</span>
+          </div>
+          <ButtonExample />
+          <div className="token-date">
+            <DateRangePanel
+              value={sampleRange}
+              onChange={() => notify('样式预览：范围已确认')}
+              now={demoNow}
+              maxDate="2026-12-03"
+            />
+          </div>
+        </DesignCaseScope>
+      </div>
     </div>
   )
 }
-function PrinciplesPage() {
+
+function PrinciplesPage({ onOpenWorkbench }: { onOpenWorkbench: () => void }) {
   return (
     <div className="principles-page">
       <section>
         <span className="principle-number">01</span>
         <div>
-          <h2>主要对象优先</h2>
-          <p>预览、编辑对象或核心操作获得主要空间。先取舍信息、归组控件，再调整容器和间距。</p>
+          <h2>灵魂不变，皮肤多变</h2>
+          <p>
+            无论切换到 6
+            套风格中的哪一套，底层都守住「面向熟练用户的紧凑工具」底线：主内容优先、克制无废话、保留完整状态与键盘窄屏能力。
+          </p>
         </div>
       </section>
       <section>
         <span className="principle-number">02</span>
         <div>
-          <h2>熟练用户，紧凑工具</h2>
+          <h2>色域锁死 &amp; 按钮语义统一</h2>
           <p>
-            字段标签短而明确，常用操作集中。教程与重复说明不默认常驻，必要错误、状态与操作能力保留。
+            严禁引入风格包或原项目色系之外的野生跳色。主确认动作全局统一 primary（每区最多 1
+            个），删除/清空统一 danger，取消/归档统一 secondary 或 ghost。
           </p>
         </div>
       </section>
       <section>
         <span className="principle-number">03</span>
         <div>
-          <h2>位置与行为一致</h2>
+          <h2>容器家族统一 &amp; 严禁套娃画布</h2>
           <p>
-            返回流程在左上，弹窗关闭在右上，确认在底部右侧。遮罩和 Esc
-            行为明确配置，不由页面临时猜测。
+            面板、弹窗、右侧抽屉统一骨架；含表单默认仅明确按钮关闭，纯查看允许 Esc +
+            外部关闭；长表单用抽屉不用弹窗。主画布内禁止再套带边框阴影的套娃画布，工具页默认铺满靠左对齐。
           </p>
         </div>
       </section>
       <section>
         <span className="principle-number">04</span>
         <div>
-          <h2>先试验，再认可</h2>
+          <h2>超长数据分页纪律 &amp; 数字对齐</h2>
           <p>
-            新组件默认试验中。只有用户明确认可的版本才能登记为已认可；版本变化须重新核对，不能用本机试调覆盖来源。
+            严禁一口气全量渲染 100+
+            条数据或无限叠加。管理表格默认标准分页栏（含当前区间/总量/每页条数），时间流采用带总量上限的显式加载更多；金额、时间、编号开启等宽数字右对齐。
           </p>
         </div>
       </section>
+
+      <div className="redlines-box">
+        <div className="redlines-head">
+          <h2>AI 防跑偏 7 条红线（复制给 AI 时自动携带）</h2>
+          <Button onClick={onOpenWorkbench}>
+            去整页样板间验收效果
+            <ArrowUpRight size={14} />
+          </Button>
+        </div>
+        <ul>
+          {constitutionRedLines.map((line) => (
+            <li key={line}>
+              <Ban size={14} />
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
       <aside>
         <BookOpen size={16} />
-        <span>规范真源：docs/design-principles.md · 组件清单：registry/components.json</span>
+        <span>
+          宪法真源：docs/ai-design-constitution.md · 风格真源：registry/themes.json ·
+          组件清单：registry/components.json
+        </span>
       </aside>
     </div>
   )

@@ -1,16 +1,35 @@
 .hui-scope {
   --hui-accent: #d83d28;
-  --hui-radius: 6px;
-  --hui-control-height: 34px;
+  --hui-accent-text: #ffffff;
+  --hui-accent-soft: #fdf1ef;
+  --hui-canvas: #f6f7f9;
+  --hui-surface: #ffffff;
+  --hui-surface-subtle: #f8f9fb;
   --hui-ink: #22262e;
-  --hui-muted: #747b86;
+  --hui-muted: #6c7380;
   --hui-line: #e5e7ec;
-  --hui-surface: #fff;
+  --hui-line-strong: #cdd2dc;
+  --hui-hover: #f2f4f7;
+  --hui-disabled: #a3aab6;
+  --hui-success: #1c7c54;
+  --hui-success-bg: #eef8f3;
+  --hui-warning: #b76b00;
+  --hui-warning-bg: #fef6e7;
+  --hui-danger: #b32921;
+  --hui-danger-bg: #fff5f4;
+  --hui-danger-line: #f3d0cd;
+  --hui-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --hui-font-size: 13px;
+  --hui-radius: 6px;
+  --hui-radius-sm: 4px;
+  --hui-control-height: 34px;
+  --hui-shadow: none;
+  --hui-shadow-floating: 0 14px 34px rgba(24, 32, 50, 0.16);
   color: var(--hui-ink);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
-  font-size: 13px;
+  font-family: var(--hui-font);
+  font-size: var(--hui-font-size);
   line-height: 1.5;
-  color-scheme: light;
+  color-scheme: var(--hui-color-scheme, light);
 }
 .hui-scope *,
 .hui-scope *::before,
@@ -19,12 +38,20 @@
 }
 .hui-scope button,
 .hui-scope input,
-.hui-scope select {
+.hui-scope select,
+.hui-scope textarea {
   font: inherit;
 }
 .hui-scope :focus-visible {
   outline: 2px solid var(--hui-accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+.hui-design-scope {
+  width: 100%;
+  min-width: 0;
+  background: var(--hui-canvas);
+  color: var(--hui-ink);
+  border-radius: calc(var(--hui-radius) + 2px);
 }
 .hui-button {
   display: inline-flex;
@@ -32,10 +59,10 @@
   justify-content: center;
   gap: 7px;
   min-height: var(--hui-control-height);
-  padding: 6px 13px;
+  padding: 5px 13px;
   border: 1px solid var(--hui-line);
   border-radius: var(--hui-radius);
-  background: #fff;
+  background: var(--hui-surface);
   color: var(--hui-ink);
   font-weight: 500;
   line-height: 1.3;
@@ -43,16 +70,17 @@
   cursor: pointer;
   transition:
     background 0.12s,
-    border-color 0.12s;
+    border-color 0.12s,
+    color 0.12s;
 }
 .hui-button:hover:not(:disabled) {
-  background: #f6f7f9;
-  border-color: #cdd1da;
+  background: var(--hui-hover);
+  border-color: var(--hui-line-strong);
 }
 .hui-button--primary {
   background: var(--hui-accent);
   border-color: var(--hui-accent);
-  color: #fff;
+  color: var(--hui-accent-text);
 }
 .hui-button--primary:hover:not(:disabled) {
   background: color-mix(in srgb, var(--hui-accent) 88%, #000);
@@ -63,10 +91,19 @@
   border-color: transparent;
   color: var(--hui-muted);
 }
+.hui-button--ghost:hover:not(:disabled) {
+  color: var(--hui-ink);
+  background: var(--hui-hover);
+  border-color: transparent;
+}
 .hui-button--danger {
-  color: #b32921;
-  border-color: #f5d4d1;
-  background: #fff7f6;
+  color: var(--hui-danger);
+  border-color: var(--hui-danger-line);
+  background: var(--hui-danger-bg);
+}
+.hui-button--danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--hui-danger) 14%, var(--hui-surface));
+  border-color: var(--hui-danger);
 }
 .hui-scope button:disabled {
   opacity: 0.45;
@@ -118,8 +155,10 @@
   min-width: 0;
   min-height: 0;
   background: var(--hui-surface);
+  color: var(--hui-ink);
   border: 1px solid var(--hui-line);
   border-radius: calc(var(--hui-radius) + 2px);
+  box-shadow: var(--hui-shadow);
   overflow: hidden;
 }
 .hui-panel-header {
@@ -127,8 +166,9 @@
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
-  padding: 14px 18px;
+  padding: 13px 18px;
   border-bottom: 1px solid var(--hui-line);
+  background: var(--hui-surface);
 }
 .hui-panel-heading {
   min-width: 0;
@@ -139,6 +179,7 @@
   font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
+  color: var(--hui-ink);
 }
 .hui-panel-heading p {
   margin: 3px 0 0;
@@ -154,7 +195,7 @@
 .hui-panel-body {
   flex: 1;
   min-height: 0;
-  padding: 22px;
+  padding: 20px;
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -165,7 +206,8 @@
   flex-shrink: 0;
   padding: 12px 18px;
   border-top: 1px solid var(--hui-line);
-  min-height: 59px;
+  background: var(--hui-surface-subtle);
+  min-height: 58px;
 }
 .hui-panel-status {
   color: var(--hui-muted);
@@ -183,7 +225,7 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: #18203266;
+  background: rgba(15, 20, 32, 0.45);
   backdrop-filter: blur(2px);
 }
 .hui-dialog {
@@ -196,9 +238,10 @@
   max-height: calc(100dvh - 32px);
   overflow: auto;
   background: var(--hui-surface);
+  color: var(--hui-ink);
   border: 1px solid var(--hui-line);
   border-radius: calc(var(--hui-radius) + 4px);
-  box-shadow: 0 18px 70px #18203226;
+  box-shadow: var(--hui-shadow-floating);
 }
 .hui-dialog--large {
   width: min(1040px, calc(100vw - 32px));
@@ -214,6 +257,7 @@
   font-size: 15px;
   font-weight: 600;
   margin: 0;
+  color: var(--hui-ink);
 }
 .hui-dialog-description {
   margin: 0;
@@ -230,6 +274,7 @@
   gap: 8px;
   padding: 12px 16px;
   border-top: 1px solid var(--hui-line);
+  background: var(--hui-surface-subtle);
 }
 .hui-date-trigger {
   font-variant-numeric: tabular-nums;
@@ -256,14 +301,16 @@
 .hui-date-popover {
   z-index: 1100;
   max-width: calc(100vw - 24px);
-  background: #fff;
+  background: var(--hui-surface);
+  color: var(--hui-ink);
   border: 1px solid var(--hui-line);
   border-radius: calc(var(--hui-radius) + 2px);
-  box-shadow: 0 8px 32px #1820321a;
+  box-shadow: var(--hui-shadow-floating);
   overflow: auto;
 }
 .hui-date-panel {
-  background: #fff;
+  background: var(--hui-surface);
+  color: var(--hui-ink);
   border-radius: var(--hui-radius);
   width: fit-content;
   max-width: 100%;
@@ -283,19 +330,20 @@
 .hui-date-presets button {
   border: 0;
   background: transparent;
-  color: #525966;
+  color: var(--hui-muted);
   text-align: left;
   padding: 8px 12px;
-  border-radius: calc(var(--hui-radius) - 2px);
+  border-radius: var(--hui-radius-sm);
   cursor: pointer;
   white-space: nowrap;
 }
 .hui-date-presets button:hover:not(:disabled) {
-  background: #f5f6f8;
+  background: var(--hui-hover);
+  color: var(--hui-ink);
 }
 .hui-date-presets button[aria-pressed='true'] {
   color: var(--hui-accent);
-  background: color-mix(in srgb, var(--hui-accent) 8%, #fff);
+  background: var(--hui-accent-soft);
   font-weight: 500;
 }
 .hui-cal-root {
@@ -327,6 +375,7 @@
   font-weight: 500;
   font-size: 13px;
   white-space: nowrap;
+  color: var(--hui-ink);
 }
 .hui-calendar-navigation {
   display: flex;
@@ -339,13 +388,13 @@
   height: 26px;
   border: 0;
   background: transparent;
-  color: #8b929e;
+  color: var(--hui-muted);
   padding: 0;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--hui-radius-sm);
 }
 .hui-calendar-navigation button:hover:not(:disabled) {
-  background: #f5f6f8;
+  background: var(--hui-hover);
   color: var(--hui-ink);
 }
 .hui-date-footer--immediate {
@@ -360,7 +409,7 @@
   height: 30px;
   display: grid;
   place-items: center;
-  color: #8b929e;
+  color: var(--hui-muted);
   cursor: pointer;
   position: absolute;
   top: 1px;
@@ -375,7 +424,7 @@
 }
 .hui-cal-button_previous:hover,
 .hui-cal-button_next:hover {
-  background: #f5f6f8;
+  background: var(--hui-hover);
   color: var(--hui-ink);
 }
 .hui-cal-chevron {
@@ -390,7 +439,7 @@
 }
 .hui-cal-weekday {
   font-weight: 400;
-  color: #858b96;
+  color: var(--hui-muted);
   font-size: 12px;
   height: 32px;
 }
@@ -404,19 +453,19 @@
 .hui-cal-day_button {
   border: 0;
   background: transparent;
-  color: #4b515d;
+  color: var(--hui-ink);
   width: var(--hui-day-size);
   height: 30px;
   display: grid;
   place-items: center;
   font-size: 12px;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--hui-radius-sm);
   margin: auto;
   font-variant-numeric: tabular-nums;
 }
 .hui-cal-day_button:hover:not(:disabled) {
-  background: #f0f2f5;
+  background: var(--hui-hover);
 }
 .hui-cal-today:not(.hui-cal-selected) .hui-cal-day_button {
   color: var(--hui-accent);
@@ -425,45 +474,38 @@
 .hui-cal-range_middle {
   background: linear-gradient(
     transparent 2px,
-    color-mix(in srgb, var(--hui-accent) 9%, #fff) 2px,
-    color-mix(in srgb, var(--hui-accent) 9%, #fff) calc(100% - 3px),
+    var(--hui-accent-soft) 2px,
+    var(--hui-accent-soft) calc(100% - 3px),
     transparent calc(100% - 3px)
   );
 }
 .hui-cal-range_start .hui-cal-day_button,
 .hui-cal-range_end .hui-cal-day_button {
   background: var(--hui-accent) !important;
-  color: #fff;
+  color: var(--hui-accent-text);
   width: 28px;
   font-weight: 600;
 }
 .hui-cal-range_start {
-  background: linear-gradient(
-      to right,
-      transparent 50%,
-      color-mix(in srgb, var(--hui-accent) 9%, #fff) 50%
-    )
-    center / 100% 30px no-repeat;
+  background: linear-gradient(to right, transparent 50%, var(--hui-accent-soft) 50%) center / 100%
+    30px no-repeat;
 }
 .hui-cal-range_end {
-  background: linear-gradient(
-      to left,
-      transparent 50%,
-      color-mix(in srgb, var(--hui-accent) 9%, #fff) 50%
-    )
-    center / 100% 30px no-repeat;
+  background: linear-gradient(to left, transparent 50%, var(--hui-accent-soft) 50%) center / 100%
+    30px no-repeat;
 }
 .hui-cal-range_start.hui-cal-range_end {
   background: none;
 }
 .hui-cal-disabled .hui-cal-day_button {
-  color: #b3b7c0;
+  color: var(--hui-disabled);
 }
 .hui-cal-hidden {
   visibility: hidden;
 }
 .hui-date-footer {
   border-top: 1px solid var(--hui-line);
+  background: var(--hui-surface-subtle);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -482,7 +524,7 @@
 .hui-field-error {
   margin: 0;
   padding: 8px 14px;
-  color: #b32921;
+  color: var(--hui-danger);
   font-size: 12px;
 }
 @media (max-width: 760px) {
