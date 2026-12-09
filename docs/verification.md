@@ -76,3 +76,9 @@ Playwright1.65.2，独立无头Chromium，不使用或登录用户Chrome。9项�
 - 本次重新执行构建（含TypeScript、组件库及展示馆双入口）、12项Node检查与21项浏览器检查，全部通过。没有重新宣称本轮进行了人工视觉验收；历史截图检查保留在上述阶段记录。
 - README与AI引用不再把开发版一律写成“尚未提交或推送”，改为要求核对实际commit与工作区差异；此文字调整后，12项Node与1项相关浏览器检查再次通过。
 - 依赖、dist、安装包、截图、测试报告和本机案例数据不入库；只提交源码、清单、规范与测试。不创建开发版发布标签，不部署业务服务。推送结果及最终SHA另登记在项目知识库同主题记录。
+
+## 2026-12-09 个人审美红线与三个新试验组件整合验收
+
+- 基于 `origin/main` 最新 `v0.3.0-dev.2`（6套风格矩阵 + `Drawer` 抽屉与通用注册表架构）完成无冲突整合：扩充 `docs/ai-design-constitution.md` 至 10 条防跑偏红线、新建 `docs/patterns/` 三份场景范式，并在 `packages/react` 落地 6px 自适应细滚动条、克制焦点、语义色变量及 3 个新试验组件（`GroupedSelect`、`BatchTagInput`、`MediaPlayerCard / VideoLightbox`，现共 9 个试验组件）。
+- Prettier 格式检查、TypeScript 类型检查、tokens/react/gallery 三包构建、Node 单元测试、Playwright 浏览器全量回归与独立组件包消费校验全部通过；已实际核对 3 个新组件的桌面（1440px）与手机（390px）截图。
+- 全部组件与风格包继续保持 `experimental`，经用户明确授权后提交并推送至 GitHub 私有仓库 `main`；最终推送 SHA 另登记于项目知识库。

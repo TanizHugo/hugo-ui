@@ -30,6 +30,9 @@ export const constitutionRedLines = [
   '超长数据分页纪律：严禁一次性全量渲染 100+ 条或无上限堆叠；表格用标准分页栏，时间流用带总量/上限的显式加载更多',
   '数字与表格纪律：金额/数量/时间/编号开启 tabular-nums 等宽对齐，数字右对齐，时间格式统一',
   '破坏性操作与报错纪律：不可逆删除必须二次确认并写清受影响对象；表单报错紧贴字段下方不顶乱布局',
+  '原生控件与滚动条红线：常规滚动区统一 6px 极简细圆角滚动条、轻浮层隐藏；禁裸系统蓝 select 与点击粗蓝框（保留键盘 :focus-visible）；禁重复原生拖拽角',
+  '业务人话与克制语义色：去技术黑话；正常排队/等待确认用温和蓝严禁误标红；仅真正故障时标红点名并可一键恢复；按钮禁用旁写明原因、加载有动画与重试',
+  '容器缩放与交互一致性：拉大容器时内容区同步扩展底栏贴底；弹层独立顶层防裁切；入口语义一致且单步撤销；不擅自抢改用户手动选择',
 ] as const
 
 export function buildPageStyleReference(
@@ -47,9 +50,10 @@ export function buildPageStyleReference(
     `仓库：https://github.com/Treasure-Secret-Base/hugo-ui`,
     `本机根目录：${root}`,
     `设计宪法：${root}/docs/ai-design-constitution.md`,
+    `场景范式：${root}/docs/patterns/（按需查阅：dropdown-and-grouping.md、batch-tag-input.md、canvas-and-media.md）`,
     `框架无关皮肤包：${root}/packages/tokens/dist/themes.css`,
     `风格清单真源：${root}/registry/themes.json`,
-    '必须遵守的 7 条防跑偏红线：',
+    '必须遵守的 10 条防跑偏红线：',
     ...constitutionRedLines.map((line) => `- ${line}`),
     tokens ? `当前本机试调参数：${JSON.stringify(tokens)}` : '',
     '可直接引入或内联的主题 CSS 变量皮肤（React / Vue 通用）：',
@@ -91,6 +95,7 @@ export function buildReference(
     `规范：${root}/${component.spec}`,
     `设计宪法：${root}/docs/ai-design-constitution.md`,
     `公共规则：${root}/docs/design-principles.md`,
+    `场景范式：${root}/docs/patterns/（按需查阅：dropdown-and-grouping.md、batch-tag-input.md、canvas-and-media.md）`,
     `共享皮肤 CSS：${root}/packages/tokens/dist/themes.css`,
     `AI接入：${root}/docs/ai-integration.md`,
     '结构槽位（Anatomy）：',

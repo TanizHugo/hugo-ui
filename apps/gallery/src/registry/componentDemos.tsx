@@ -4,14 +4,20 @@ import {
   Box,
   CalendarDays,
   LayoutPanelTop,
+  ListFilter,
   MousePointer2,
   PanelBottom,
   PanelRight,
+  PlaySquare,
+  Tags,
   X,
 } from 'lucide-react'
 import { BackButton, Button, Dialog, type DismissPolicy } from '@hugo-ui/react'
 import { ActionBarExample } from '../examples/ActionBarExample'
+import { BatchTagInputExample } from '../examples/BatchTagInputExample'
 import { DrawerExample } from '../examples/DrawerExample'
+import { GroupedSelectExample } from '../examples/GroupedSelectExample'
+import { MediaPlayerExample } from '../examples/MediaPlayerExample'
 import { PanelExample } from '../examples/PanelExample'
 
 export interface ComponentDemoProps {
@@ -24,10 +30,13 @@ export const componentIconMap: Record<
   ComponentType<{ size?: number; className?: string }>
 > = {
   calendar: CalendarDays,
+  'list-filter': ListFilter,
+  tags: Tags,
   dialog: LayoutPanelTop,
   button: MousePointer2,
   'action-bar': PanelBottom,
   drawer: PanelRight,
+  'media-player': PlaySquare,
   box: Box,
 }
 
@@ -173,9 +182,12 @@ function ButtonsDemo({ state, notify }: ComponentDemoProps) {
  * 展示馆侧边栏、路由、状态、接入示例、契约与单组件风格实验均自动装配。
  */
 export const componentDemoRegistry: Record<string, ComponentType<ComponentDemoProps>> = {
+  'grouped-select': ({ state }) => <GroupedSelectExample key={state} state={state} />,
+  'batch-tag-input': ({ state }) => <BatchTagInputExample key={state} state={state} />,
   panel: ({ state }) => <PanelExample key={state} state={state} />,
   dialog: DialogDemo,
   drawer: ({ state, notify }) => <DrawerExample key={state} state={state} notify={notify} />,
   button: ButtonsDemo,
   'action-bar': ({ state }) => <ActionBarExample key={state} initialInvalid={state === '错误'} />,
+  'media-player': ({ state }) => <MediaPlayerExample key={state} state={state} />,
 }

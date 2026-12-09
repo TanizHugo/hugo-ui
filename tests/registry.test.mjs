@@ -60,3 +60,29 @@ test('6 套个人风格矩阵与纯 CSS 皮肤资产完整且一致', () => {
   )
   assert.ok(existsSync(resolve(root, 'docs/templates/theme-pack.template.json')), '缺少风格包模板')
 })
+
+test('通用设计原则、三份场景范式与基础样式红线存在且完整', () => {
+  for (const rel of [
+    'docs/design-principles.md',
+    'docs/patterns/dropdown-and-grouping.md',
+    'docs/patterns/batch-tag-input.md',
+    'docs/patterns/canvas-and-media.md',
+  ]) {
+    assert.ok(existsSync(resolve(root, rel)), `缺少规范文件 ${rel}`)
+  }
+  const css = readFileSync(resolve(root, 'packages/react/src/styles.css'), 'utf8')
+  for (const marker of [
+    'scrollbar-width: thin',
+    'width: 6px',
+    '.hui-scroll-hidden',
+    '.hui-no-native-resize',
+    ':focus:not(:focus-visible)',
+    ':focus-visible',
+    '--hui-info:',
+    '--hui-warning:',
+    '--hui-success:',
+    '--hui-danger:',
+  ]) {
+    assert.ok(css.includes(marker), `基础样式缺少红线定义 ${marker}`)
+  }
+})

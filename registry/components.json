@@ -45,6 +45,90 @@
     ]
   },
   {
+    "id": "grouped-select",
+    "name": "彩色分组下拉",
+    "exportName": "GroupedSelect",
+    "category": "数据输入",
+    "icon": "list-filter",
+    "version": "0.3.0-dev.0",
+    "status": "experimental",
+    "studioMode": "generic",
+    "description": "不拆二级选择框，用色点分组与右侧价格备注一眼决策。",
+    "source": "packages/react/src/GroupedSelect.tsx",
+    "example": "apps/gallery/src/examples/GroupedSelectExample.tsx",
+    "spec": "docs/components/grouped-select.md",
+    "anatomy": [
+      "触发器：所属分组色点 + 选项名称 + 折叠箭头，支持 ghost 透亮与 outline 表单两种形态",
+      "顶层弹层：通过 Portal 脱离父容器裁剪边界，支持深浅双表面与 6px 极简细滚动条",
+      "分组头：色点 + 柔底分组徽标 + 简短来源说明",
+      "选项行：左侧选项名 + 右侧等宽数字价格/关键备注 + 柔底选中高亮与勾选图标"
+    ],
+    "rules": [
+      "基于顶层 Portal 渲染，放在圆角、毛玻璃或 overflow: hidden 容器内不被裁切",
+      "轻量参数栏使用 ghost 透亮触发器，避免系统亮蓝原生下拉与突兀实心底块",
+      "触发器同步展示所属分组色点，下拉列表按分组色标、标签与右侧等宽备注区分",
+      "支持键盘上下/首尾/回车/Esc 导航，点击无系统粗蓝焦点框，深浅双主题同步适配"
+    ],
+    "antiPatterns": [
+      "严禁在轻量工具栏裸用系统原生 select 导致亮蓝高亮列表与实心底块",
+      "严禁为多来源模型强行拆分多余的二级渠道选择框",
+      "严禁把下拉菜单留在 overflow: hidden 父容器内导致弹出被裁切"
+    ],
+    "decisions": [
+      "颜色主题目前内置 6 套精选色板（emerald/amber/indigo/blue/rose/slate），尚待体验定稿",
+      "使用脱敏示例档位数据，不连接真实业务接口"
+    ],
+    "states": ["默认", "深色浮层", "空数据", "禁用", "错误"],
+    "snippet": "import { GroupedSelect, ThemeProvider } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\n\n<ThemeProvider theme=\"compact-tool\">\n  <GroupedSelect variant=\"ghost\" surface=\"dark\" side=\"top\" groups={groups} value={model} onChange={setModel} />\n</ThemeProvider>",
+    "vueHints": [
+      "使用 Teleport 渲染至 body 并消费 --hui-surface、--hui-line、--hui-shadow-floating 变量",
+      "价格与计费备注开启 font-variant-numeric: tabular-nums 右对齐展示",
+      "未授权分组直接从列表过滤，历史已下线选项自动安全回退"
+    ]
+  },
+  {
+    "id": "batch-tag-input",
+    "name": "高频批量标签录入",
+    "exportName": "BatchTagInput",
+    "category": "数据输入",
+    "icon": "tags",
+    "version": "0.3.0-dev.0",
+    "status": "experimental",
+    "studioMode": "generic",
+    "description": "多行粘贴回车成标签，匹配命中绿/未命中红，清空不伤已勾选。",
+    "source": "packages/react/src/BatchTagInput.tsx",
+    "example": "apps/gallery/src/examples/BatchTagInputExample.tsx",
+    "spec": "docs/components/batch-tag-input.md",
+    "anatomy": [
+      "标签输入区：支持多行粘贴与回车生成可删标签，空输入退格删除最后一项",
+      "计数与动作栏：左侧实时展示已输入 X/上限，右侧依次为全部清除、筛选、应用勾选",
+      "未命中提示条：点名列出所有未找到或暂无权限的具体名称，不笼统报错",
+      "失效项置顶横幅：展示已失效对象并提供一键移除恢复能力"
+    ],
+    "rules": [
+      "支持粘贴多行文本及中英文逗号/分号分隔，按回车生成可单独移除的标签，空输入退格删最后一项",
+      "底部显示已输入计数与上限拦截提示，点击应用勾选自动先提交未回车文本",
+      "全部清除只清空输入框标签，绝不取消外部已勾选列表项",
+      "匹配后命中标签标绿、未命中标签标红并在下方点名列出；失效项置顶标红支持一键移除"
+    ],
+    "antiPatterns": [
+      "严禁在点击全部清除时误删用户已经勾选的下方列表项",
+      "严禁超限时静默截断输入而不告知已跳过数量",
+      "严禁把正常等待确认态误标为吓人的红字或红色去处理按钮"
+    ],
+    "decisions": [
+      "默认上限为 100 项，可由调用方按业务覆盖",
+      "示例账号与失效态均为虚构脱敏数据，保存仅更新本机演示状态"
+    ],
+    "states": ["默认", "含失效项", "加载中", "错误"],
+    "snippet": "import { BatchTagInput, ThemeProvider } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\n\n<ThemeProvider theme=\"compact-tool\">\n  <BatchTagInput tags={tags} onTagsChange={setTags} maxCount={100} itemUnit=\"个账号\" onApply={matchAndCheck} onClear={clearInputOnly} unmatchedItems={unmatched} />\n</ThemeProvider>",
+    "vueHints": [
+      "粘贴事件监听正则 /[\\r\\n,，;；]/ 即刻拆分去重并按上限截断提示",
+      "命中与未命中芯片分别消费 --hui-success / --hui-success-bg 与 --hui-danger / --hui-danger-bg",
+      "清空动作与外部已选数组严格解耦"
+    ]
+  },
+  {
     "id": "panel",
     "name": "通用内容面板",
     "exportName": "Panel",
@@ -244,6 +328,47 @@
     "vueHints": [
       "桌面 flex 单行，字段区 flex: 1 + min-width: 0，主按钮 margin-left: auto",
       "数值摘要开启 font-variant-numeric: tabular-nums，移动端（≤760px）切两排网格布局"
+    ]
+  },
+  {
+    "id": "media-player",
+    "name": "视频卡片与灯箱",
+    "exportName": "MediaPlayerCard",
+    "category": "媒体与画布",
+    "icon": "media-player",
+    "version": "0.3.0-dev.0",
+    "status": "experimental",
+    "studioMode": "generic",
+    "description": "居中磨砂起播不冲突拖动，悬停竖向音量胶囊，双击无缝全屏灯箱。",
+    "source": "packages/react/src/MediaPlayer.tsx",
+    "example": "apps/gallery/src/examples/MediaPlayerExample.tsx",
+    "spec": "docs/components/media-player.md",
+    "anatomy": [
+      "居中起播键：半透明磨砂圆形按钮，缓冲态显示轻量加载圈，支持按住拖动不误播",
+      "底部控制暗幕：4px 细进度条（悬停时间气泡）+ 播放/暂停与等宽时间 + 原片/预览胶囊 + 悬停竖向音量条 + 全屏放大",
+      "深色磨砂全屏灯箱：顶部标题与右上关闭键、居中视频舞台、底部悬浮磨砂控制条（倍速/循环/下载/全屏与静止自动隐匿）"
+    ],
+    "rules": [
+      "静止封面居中半透明磨砂圆形播放键，按住移动超过 5px 触发拖动不误播",
+      "底栏采用柔和暗幕 + 4px 细进度条（悬停时间气泡）+ 原片/预览胶囊 + 悬停向上竖向音量条",
+      "全局单视频互斥播放，点播新视频或打开灯箱自动暂停上一个播放中的视频",
+      "双击画面或点右下角放大无缝接续进度进入深色磨砂全屏灯箱，支持快捷键、0.5x–2x 倍速、循环与静止自动隐匿控件"
+    ],
+    "antiPatterns": [
+      "严禁画布上多个视频卡片同时出声互吵（必须单播互斥）",
+      "严禁在卡片拖动移动节点时误触起播或破坏单步撤销",
+      "严禁打开全屏灯箱时从头重新播放丢掉当前进度"
+    ],
+    "decisions": [
+      "展示馆内置 100% 合成的轻量几何 WebM 片段（9:16 与 16:9），不包含任何业务视频素材",
+      "小云雀风格交互细节（进度条粗细、音量胶囊尺寸与自动隐藏延时）尚待本机体验认可"
+    ],
+    "states": ["默认", "禁用", "错误"],
+    "snippet": "import { MediaPlayerCard, ThemeProvider } from '@hugo-ui/react'\nimport '@hugo-ui/react/styles.css'\n\n<ThemeProvider theme=\"dark-workbench\">\n  <MediaPlayerCard src=\"/samples/demo-vertical.webm\" originalSrc=\"/samples/demo-vertical.webm\" title=\"9:16 演示片段\" aspectRatio=\"9 / 16\" onDragMove={moveNode} />\n</ThemeProvider>",
+    "vueHints": [
+      "使用全局轻量事件总线实现多视频卡片单播互斥",
+      "居中播放按钮通过 pointerdown/pointermove 位移阈值（5px）区分点击起播与拖拽移动",
+      "灯箱使用 Teleport 挂载至 body，打开和关闭双向同步 currentTime"
     ]
   }
 ]

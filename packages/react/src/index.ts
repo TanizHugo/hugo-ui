@@ -24,6 +24,24 @@ export {
 export type { ThemeTokens } from './Theme'
 export { DateRangePicker, DateRangePanel } from './DateRangePicker'
 export type { DateRangePickerProps, CalendarRange, DateApplyMode } from './DateRangePicker'
+export { GroupedSelect } from './GroupedSelect'
+export type {
+  GroupedSelectProps,
+  GroupedSelectGroup,
+  GroupedSelectOption,
+  GroupedSelectTone,
+} from './GroupedSelect'
+export { BatchTagInput, parseBatchTokens, mergeBatchTags } from './BatchTagInput'
+export type { BatchTagInputProps, BatchTagItem, BatchTagStatus } from './BatchTagInput'
+export {
+  MediaPlayerCard,
+  VideoLightbox,
+  MEDIA_PLAYBACK_SPEEDS,
+  formatMediaTime,
+  claimMediaPlayback,
+  subscribeMediaPlayback,
+} from './MediaPlayer'
+export type { MediaPlayerCardProps, VideoLightboxProps } from './MediaPlayer'
 export {
   themePacks,
   themeIds,

@@ -54,3 +54,9 @@
 - 新增框架无关皮肤包 `packages/tokens`（`@hugo-ui/tokens`），内置 6 套个人风格矩阵并输出 React / Vue 通用的纯 CSS 皮肤与 `registry/themes.json`。
 - 升级 `packages/react` 全量消费语义 CSS 变量，并新增通用单组件隔离容器 `DesignCaseScope`；展示馆重构为注册表驱动的通用骨架，新增「整页样板间（`#workbench`）」、通用单组件微调实验台与 3 模式 AI 引用包，并新增 `docs/templates/` 标准化扩展模板。
 - 全面清理旧环境 `D:\.code` 路径残留，展示馆与脚本自动适配当前仓库路径。
+
+## 2026-12-09 个人前端审美规整与三个新试验组件落地
+
+- 从多轮真实前端审校对话中去业务化提炼个人审美标准，按两级分层并入 [AI 设计宪法](ai-design-constitution.md)（红线 8–10）与 [设计原则](design-principles.md)，并在 `docs/patterns/` 新建三份场景范式拆档。
+- 在 `packages/react/src/styles.css` 落地全主题自适应的 6px 极简细圆角半透明滚动条、`.hui-scroll-hidden`、`.hui-no-native-resize`、点击无系统粗蓝框（保留键盘 `:focus-visible`）及 `--hui-info` / `--hui-info-bg` 语义变量。
+- 按新版注册表模板在 `packages/react` 新增 3 个试验组件并自动接入展示馆（共 9 个试验组件，含既有 `Drawer`）：`GroupedSelect`（彩色分组下拉）、`BatchTagInput`（高频批量标签录入）与 `MediaPlayerCard / VideoLightbox`（视频卡片与全屏灯箱，展示馆内置纯前端合成几何 WebM 演示片段）。全部保持 `experimental` 待用户逐项体验认可。
