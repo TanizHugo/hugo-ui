@@ -12,4 +12,5 @@
 - 修改公共 token 和组件行为时核对桌面与手机、错误状态、焦点、实际占用。不能仅以无溢出、按钮可见、测试通过替代视觉主次判断。
 - 验证：`npm run build`、`npm test`、`npm run test:e2e`；按改动影响选择。新版本同步包版本、registry、示例与 AI 引用。
 - `node_modules`、`dist`、`.local`、截图与测试报告不入库。引用图仅用用户已提供且无业务隐私的文件，不复制业务视频、客户材料或凭据。
+- 本仓库已迁至个人公开仓库 `TanizHugo/hugo-ui` 并启用 GitHub Pages 自动部署（在线展示馆 `https://tanizhugo.github.io/hugo-ui/`，由 `.github/workflows/deploy-pages.yml` 在推送 `main` 时自动构建发布）。任何合入 `main` 的改动都会公开上线，严禁混入真实业务数据、账号、密钥、客户素材或硬编码本机私密路径。
 - 不改变全局 AGENTS、全局技能或其他项目。推送、托管、发布按当次授权执行。

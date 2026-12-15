@@ -23,6 +23,12 @@ npm run dev
 
 预览端口统一在 `config/preview.json` 配置：开发 `51860`、构建预览 `51861`，均严格占用指定端口。启动后可运行 `npm run check:preview` 核对项目目录、版本和身份；浏览器测试也会在开始前进行同样校验。
 
+## 在线预览与自动部署（GitHub Pages）
+
+- **永久在线展示馆**：<https://tanizhugo.github.io/hugo-ui/>（零后端纯静态站点，手机与桌面随时访问，无需启动本地服务）。
+- **自动部署链路**：仓库为个人公开仓库 [TanizHugo/hugo-ui](https://github.com/TanizHugo/hugo-ui)，每次推送至 `main` 时由 `.github/workflows/deploy-pages.yml` 自动构建并发布至 GitHub Pages（亦可手动 `workflow_dispatch` 触发）。
+- **子路径与公开脱敏**：Pages 构建自动注入 `VITE_BASE_PATH=/hugo-ui/`（适配独立 iframe `case-preview.html` 与示例视频 `samples/*.webm`）和 `VITE_HUGO_UI_ROOT=.`（不暴露本机盘符路径，纯前端脱敏示例数据）。
+
 ## 核心能力与三层架构
 
 - **6 套个人风格矩阵（React / Vue 共享皮肤）**：`compact-tool`（紧凑实用工具 · 默认）、`dark-workbench`（效率深色工作台）、`minimal-linear`（极简克制线性）、`dense-industrial`（硬核高密工业）、`soft-card`（温润轻盈卡片）、`refined-studio`（精致层次创意）。
@@ -33,14 +39,15 @@ npm run dev
 
 ## 目录
 
-| 目录              | 作用                                                                                 |
-| :---------------- | :----------------------------------------------------------------------------------- |
-| `packages/tokens` | 框架无关的 6 套风格真源、JSON 与纯 CSS 主题皮肤（React / Vue 共享）                  |
-| `packages/react`  | 独立的 React 19 组件、样式、通用 `DesignCaseScope` 隔离容器与类型声明                |
-| `apps/gallery`    | 注册表驱动的纯前端展示馆、整页样板间与单组件风格实验台                               |
-| `registry/`       | `themes.json`（风格清单）、`components.json`（组件契约清单）、`cases.json`（案例库） |
-| `docs/`           | AI 设计宪法、设计原则、组件规范、AI 接入与扩展模板（`docs/templates/`）              |
-| `tests/`          | 日历边界、清单/主题一致性、案例校验与 Playwright 浏览器验证                          |
+| 目录              | 作用                                                                                                  |
+| :---------------- | :---------------------------------------------------------------------------------------------------- |
+| `packages/tokens` | 框架无关的 6 套风格真源、JSON 与纯 CSS 主题皮肤（React / Vue 共享）                                   |
+| `packages/react`  | 独立的 React 19 组件、样式、通用 `DesignCaseScope` 隔离容器与类型声明                                 |
+| `apps/gallery`    | 注册表驱动的纯前端展示馆、整页样板间与单组件风格实验台                                                |
+| `registry/`       | `themes.json`（风格清单）、`components.json`（组件契约清单）、`cases.json`（案例库）                  |
+| `docs/`           | AI 设计宪法、设计原则、场景范式（`docs/patterns/`）、组件规范、AI 接入与扩展模板（`docs/templates/`） |
+| `.github/`        | GitHub Pages 自动构建与发布工作流（`workflows/deploy-pages.yml`）                                     |
+| `tests/`          | 日历边界、清单/主题一致性、案例校验与 Playwright 浏览器验证                                           |
 
 ## 验证与打包
 

@@ -60,3 +60,9 @@
 - 从多轮真实前端审校对话中去业务化提炼个人审美标准，按两级分层并入 [AI 设计宪法](ai-design-constitution.md)（红线 8–10）与 [设计原则](design-principles.md)，并在 `docs/patterns/` 新建三份场景范式拆档。
 - 在 `packages/react/src/styles.css` 落地全主题自适应的 6px 极简细圆角半透明滚动条、`.hui-scroll-hidden`、`.hui-no-native-resize`、点击无系统粗蓝框（保留键盘 `:focus-visible`）及 `--hui-info` / `--hui-info-bg` 语义变量。
 - 按新版注册表模板在 `packages/react` 新增 3 个试验组件并自动接入展示馆（共 9 个试验组件，含既有 `Drawer`）：`GroupedSelect`（彩色分组下拉）、`BatchTagInput`（高频批量标签录入）与 `MediaPlayerCard / VideoLightbox`（视频卡片与全屏灯箱，展示馆内置纯前端合成几何 WebM 演示片段）。全部保持 `experimental` 待用户逐项体验认可。
+
+## 2026-12-15 迁至个人公开仓库并上线 GitHub Pages
+
+- 经用户确认将仓库由原组织迁移至个人 GitHub 账号 `TanizHugo/hugo-ui` 并设为公开仓库（0 元免费托管，与原组织完全脱钩），本机 `origin` 与文档链接同步切换。
+- 新增 `.github/workflows/deploy-pages.yml`（推送 `main` 自动触发构建与 GitHub Pages 部署），在 `apps/gallery/vite.config.ts`、`CaseStudio.tsx` 与 `MediaPlayerExample.tsx` 适配 `VITE_BASE_PATH=/hugo-ui/` 子路径与 `VITE_HUGO_UI_ROOT=.` 公开构建脱敏。
+- 在线展示馆地址为 `https://tanizhugo.github.io/hugo-ui/`，纯前端静态托管、零后台、不接任何真实业务接口；后续本地无需常驻 `npm run dev` 即可随时浏览体验。

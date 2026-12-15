@@ -82,3 +82,9 @@ Playwright1.65.2，独立无头Chromium，不使用或登录用户Chrome。9项�
 - 基于 `origin/main` 最新 `v0.3.0-dev.2`（6套风格矩阵 + `Drawer` 抽屉与通用注册表架构）完成无冲突整合：扩充 `docs/ai-design-constitution.md` 至 10 条防跑偏红线、新建 `docs/patterns/` 三份场景范式，并在 `packages/react` 落地 6px 自适应细滚动条、克制焦点、语义色变量及 3 个新试验组件（`GroupedSelect`、`BatchTagInput`、`MediaPlayerCard / VideoLightbox`，现共 9 个试验组件）。
 - Prettier 格式检查、TypeScript 类型检查、tokens/react/gallery 三包构建、Node 单元测试、Playwright 浏览器全量回归与独立组件包消费校验全部通过；已实际核对 3 个新组件的桌面（1440px）与手机（390px）截图。
 - 全部组件与风格包继续保持 `experimental`，经用户明确授权后提交并推送至 GitHub 私有仓库 `main`；最终推送 SHA 另登记于项目知识库。
+
+## 2026-12-15 GitHub Pages 上线与线上全页实装验收
+
+- 仓库由原组织迁至个人公开仓库 `TanizHugo/hugo-ui`，启用 GitHub Pages（Source = `GitHub Actions` + `Enforce HTTPS`），提交 `9fea218`（子路径资源适配与自动部署工作流）、`1b38dc8`（个人仓库与在线展示馆链接切齐）、`ee36e4c`（清理冗余参数并触发正式部署）。
+- 本地模拟 `/hugo-ui/` 子路径构建确认 `index.html`、`case-preview.html`、`samples/*.webm` 路径正确且公开产物零本机盘符泄漏；常规三包构建、17 项 Node 单元测试与 18 项关键浏览器回归全部通过。
+- 在线实装验收 `https://tanizhugo.github.io/hugo-ui/` 共 6 项全部通过（0 控制台报错、0 网络 4xx/5xx）：首页加载与顶栏源码链接、独立 iframe 日期案例、深色毛玻璃彩色分组下拉、批量标签匹配与未命中点名、2 段合成 WebM 视频流式播放（`HTTP 206`）及全屏灯箱、整页样板间 6 套风格矩阵。
