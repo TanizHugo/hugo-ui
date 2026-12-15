@@ -345,7 +345,7 @@ export function CaseStudio({
               <iframe
                 ref={iframe}
                 title="日期案例独立预览"
-                src="/case-preview.html"
+                src={`${import.meta.env.BASE_URL}case-preview.html`}
                 onLoad={renderFrame}
                 style={{ height: frameHeight }}
               />

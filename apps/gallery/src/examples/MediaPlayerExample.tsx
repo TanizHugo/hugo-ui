@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { MediaPlayerCard } from '@hugo-ui/react'
 
 export function MediaPlayerExample({ state = '默认' }: { state?: string }) {
+  const verticalSample = `${import.meta.env.BASE_URL}samples/demo-vertical.webm`
+  const landscapeSample = `${import.meta.env.BASE_URL}samples/demo-landscape.webm`
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const baseOffset = useRef({ x: 0, y: 0 })
   const [dragHint, setDragHint] = useState('单击居中按钮起播；按住居中按钮拖动可移动卡片不误播')
@@ -37,8 +39,8 @@ export function MediaPlayerExample({ state = '默认' }: { state?: string }) {
             )}
           </div>
           <MediaPlayerCard
-            src="/samples/demo-vertical.webm"
-            originalSrc="/samples/demo-vertical.webm"
+            src={verticalSample}
+            originalSrc={verticalSample}
             title="9:16 竖屏演示片段"
             aspectRatio="9 / 16"
             disabled={disabled}
@@ -64,8 +66,8 @@ export function MediaPlayerExample({ state = '默认' }: { state?: string }) {
             <span>16:9 横屏卡片（点播自动暂停左侧视频）</span>
           </div>
           <MediaPlayerCard
-            src="/samples/demo-landscape.webm"
-            originalSrc="/samples/demo-landscape.webm"
+            src={landscapeSample}
+            originalSrc={landscapeSample}
             title="16:9 横屏演示片段"
             aspectRatio="16 / 9"
             disabled={disabled}

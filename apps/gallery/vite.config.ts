@@ -7,6 +7,8 @@ import uiPackage from '../../packages/react/package.json' with { type: 'json' }
 
 const workspaceRoot = fileURLToPath(new URL('../..', import.meta.url))
 const normalizedRoot = workspaceRoot.replace(/\\/g, '/').replace(/\/$/, '')
+const basePath = process.env.VITE_BASE_PATH || '/'
+const exposedRoot = process.env.VITE_HUGO_UI_ROOT || normalizedRoot
 
 function previewIdentity(request: IncomingMessage, response: ServerResponse, next: () => void) {
   if (request.url?.split('?')[0] !== previewConfig.identityPath) return next()
@@ -23,8 +25,9 @@ function previewIdentity(request: IncomingMessage, response: ServerResponse, nex
 }
 
 export default defineConfig({
+  base: basePath,
   define: {
-    __HUGO_UI_ROOT__: JSON.stringify(normalizedRoot),
+    __HUGO_UI_ROOT__: JSON.stringify(exposedRoot),
   },
   plugins: [
     react(),
