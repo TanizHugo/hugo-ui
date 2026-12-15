@@ -3,7 +3,8 @@
 面向熟练用户的个人前端设计系统、6 套个人风格矩阵与纯前端组件展示馆。把设计宪法、框架无关 CSS 皮肤、React 组件、AI 防跑偏契约和整页样板间放在同一处，服务 React 与 Vue 双栈高频复用。
 
 - 本机：`G:\.Code\hugo-ui`
-- 私有仓库：[Treasure-Secret-Base/hugo-ui](https://github.com/Treasure-Secret-Base/hugo-ui)
+- 仓库：[TanizHugo/hugo-ui](https://github.com/TanizHugo/hugo-ui)
+- 在线展示馆：<https://tanizhugo.github.io/hugo-ui/>
 - 知识库：`F:\my_obsidian\项目\Hugo UI`
 - 当前开发版本：`0.3.0-dev.0`；源码按 Git 提交固定，接入前核对实际 commit，不将开发版当作已有发布标签。当前组件与风格均为**试验中**。
 

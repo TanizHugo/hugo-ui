@@ -47,7 +47,7 @@ export function buildPageStyleReference(
     `风格定位：${pack.tagline}`,
     `适用场景：${pack.bestFor.join('、')}`,
     `避免用于：${pack.avoidFor.join('、')}`,
-    `仓库：https://github.com/Treasure-Secret-Base/hugo-ui`,
+    `仓库：https://github.com/TanizHugo/hugo-ui`,
     `本机根目录：${root}`,
     `设计宪法：${root}/docs/ai-design-constitution.md`,
     `场景范式：${root}/docs/patterns/（按需查阅：dropdown-and-grouping.md、batch-tag-input.md、canvas-and-media.md）`,
@@ -85,7 +85,7 @@ export function buildReference(
     `组件：${component.id} / ${component.exportName} / v${component.version}`,
     `状态：${statusLabels[component.status]}。本实现尚未获用户逐组件认可，不得称为正式设计标准。`,
     `当前风格主题：${pack.name}（${pack.id}，${pack.tone === 'dark' ? '深色' : '浅色'}）`,
-    `仓库：https://github.com/Treasure-Secret-Base/hugo-ui`,
+    `仓库：https://github.com/TanizHugo/hugo-ui`,
     component.version.includes('-dev')
       ? `源码状态：v${component.version} 是本机开发版本；接入前核对实际Git提交与工作区差异，不能凭版本号推断推送状态。旧 v0.1.0 不包含本次设计，不得用旧标签冒充。`
       : `固定源码：git tag v${component.version}（如标签无法访问须说明，不能假定可用）`,

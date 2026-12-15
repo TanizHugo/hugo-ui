@@ -25,7 +25,7 @@ export function buildCaseReference(
     }`,
     '外观要求：默认保持案例原貌，不把展示馆或目标宿主的字体、颜色、圆角直接套入案例。',
     `来源：${saved ? '本机浏览器保存的案例；没有自动写入源码仓库' : '当前案例快照；可能包含未另存的微调'}`,
-    '仓库：https://github.com/Treasure-Secret-Base/hugo-ui（私有，访问需要已有权限）',
+    '仓库：https://github.com/TanizHugo/hugo-ui',
     `本机根目录：${root}`,
     `基础源码：${root}/packages/react/src/DateRangePicker.tsx`,
     `案例组件：${root}/packages/react/src/DateRangeCase.tsx`,

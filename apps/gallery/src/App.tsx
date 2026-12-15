@@ -220,7 +220,7 @@ export default function App() {
           <span className="version-chip">v{uiPackage.version}</span>
           <a
             className="repo-link"
-            href="https://github.com/Treasure-Secret-Base/hugo-ui"
+            href="https://github.com/TanizHugo/hugo-ui"
             target="_blank"
             rel="noreferrer"
           >
